@@ -368,20 +368,25 @@ class _MCPClientMixin:
 
         logger.info(f"MCP client lifecycle task exited: {self.name}")
 
-    async def connect(self, timeout: float = 30.0) -> None:
+    async def connect(self, timeout: float | None = None) -> None:
         """Connect to the MCP server.
 
         Starts the background lifecycle task and waits until the first
         connection is established.
 
         Args:
-            timeout: Connection timeout in seconds (default 30 s).
+            timeout: Connection timeout in seconds (defaults to
+                ``MCP_CONNECT_TIMEOUT_SECONDS``, 600 s).
 
         Raises:
             RuntimeError: If already connected.
             asyncio.TimeoutError: If the connection is not established
                 within *timeout* seconds.
         """
+        if timeout is None:
+            from ...app.mcp.constants import MCP_CONNECT_TIMEOUT_SECONDS
+
+            timeout = MCP_CONNECT_TIMEOUT_SECONDS
         has_task = (
             self._lifecycle_task is not None
             and not self._lifecycle_task.done()
@@ -426,11 +431,12 @@ class _MCPClientMixin:
                 "(HTTP 401). Please authorize via the UI before connecting.",
             )
 
-    async def reload(self, timeout: float = 30.0) -> None:
+    async def reload(self, timeout: float | None = None) -> None:
         """Reload the MCP client (tear down and reconnect).
 
         Args:
-            timeout: Reconnection timeout in seconds (default 30 s).
+            timeout: Reconnection timeout in seconds (defaults to
+                ``MCP_CONNECT_TIMEOUT_SECONDS``, 600 s).
 
         Raises:
             RuntimeError: If not connected, or if the client is stopped
@@ -438,6 +444,10 @@ class _MCPClientMixin:
             asyncio.TimeoutError: If the new connection is not
                 established within *timeout* seconds.
         """
+        if timeout is None:
+            from ...app.mcp.constants import MCP_CONNECT_TIMEOUT_SECONDS
+
+            timeout = MCP_CONNECT_TIMEOUT_SECONDS
         if not self.is_connected:
             raise self._not_connected_error()
 
@@ -888,7 +898,7 @@ class StdIOStatefulClient(_MCPClientMixin):
             "ignore",
             "replace",
         ] = "strict",
-        read_timeout_seconds: float = 60 * 5,
+        read_timeout_seconds: float | None = None,
     ) -> None:
         """Initialize the StdIO MCP client.
 
@@ -905,6 +915,10 @@ class StdIOStatefulClient(_MCPClientMixin):
         Raises:
             TypeError: If name or command is not a string
         """
+        if read_timeout_seconds is None:
+            from ...app.mcp.constants import MCP_READ_TIMEOUT_SECONDS
+
+            read_timeout_seconds = MCP_READ_TIMEOUT_SECONDS
         if not isinstance(name, str):
             raise TypeError(f"name must be str, got {type(name).__name__}")
         if not isinstance(command, str):
@@ -980,8 +994,8 @@ class HttpStatefulClient(_MCPClientMixin):
         transport: Any,
         url: Any,
         headers: dict[str, str] | None = None,
-        timeout: float = 30,
-        sse_read_timeout: float = 60 * 5,
+        timeout: float | None = None,
+        sse_read_timeout: float | None = None,
         **client_kwargs: Any,
     ) -> None:
         """Initialize the HTTP MCP client.
@@ -1000,6 +1014,15 @@ class HttpStatefulClient(_MCPClientMixin):
             TypeError: If name, transport, or url is not a string
             ValueError: If transport is not "streamable_http" or "sse"
         """
+        from ...app.mcp.constants import (
+            MCP_CONNECT_TIMEOUT_SECONDS,
+            MCP_READ_TIMEOUT_SECONDS,
+        )
+
+        if timeout is None:
+            timeout = MCP_CONNECT_TIMEOUT_SECONDS
+        if sse_read_timeout is None:
+            sse_read_timeout = MCP_READ_TIMEOUT_SECONDS
         if not isinstance(name, str):
             raise TypeError(f"name must be str, got {type(name).__name__}")
         if not isinstance(transport, str):

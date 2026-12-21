@@ -358,20 +358,35 @@ class LocalProcessRuntimeProvisioner(RuntimeProvisioner):
                 record.working_dir / "appdata" / "local",
             )
         environment["QWENPAW_WORKING_DIR"] = str(record.working_dir)
+        environment["DRCLAW_WORKING_DIR"] = str(record.working_dir)
         environment["QWENPAW_SECRET_DIR"] = str(record.secret_dir)
+        environment["DRCLAW_SECRET_DIR"] = str(record.secret_dir)
         environment["QWENPAW_DISABLE_KEYRING"] = "1"
+        environment["DRCLAW_DISABLE_KEYRING"] = "1"
         environment["QWENPAW_AUTH_ENABLED"] = "true"
+        environment["DRCLAW_AUTH_ENABLED"] = "true"
         environment["QWENPAW_BACKUP_DIR"] = str(record.backup_dir)
+        environment["DRCLAW_BACKUP_DIR"] = str(record.backup_dir)
         environment[
             "QWENPAW_KEYRING_ACCOUNT"
+        ] = f"qwenpaw-hub-{record.runtime_id}"
+        environment[
+            "DRCLAW_KEYRING_ACCOUNT"
         ] = f"qwenpaw-hub-{record.runtime_id}"
         host = probe_host_for_bind_host(record.host)
         if ":" in host:
             host = f"[{host}]"
         environment["QWENPAW_RUNTIME_API_URL"] = f"http://{host}:{record.port}"
         environment["QWENPAW_RUNTIME_MODE"] = "hub"
+        environment["DRCLAW_RUNTIME_MODE"] = "hub"
         environment["QWENPAW_RUNTIME_ID"] = record.runtime_id
+        environment["DRCLAW_RUNTIME_ID"] = record.runtime_id
         environment["QWENPAW_TENANT_ID"] = record.tenant_id
+        environment["DRCLAW_TENANT_ID"] = record.tenant_id
+        environment["DRCLAW_OFFLINE_MODE"] = os.environ.get(
+            "DRCLAW_OFFLINE_MODE",
+            "true",
+        )
         runtime_token = credentials.get("QWENPAW_RUNTIME_INTERNAL_TOKEN")
         if runtime_token:
             environment["QWENPAW_RUNTIME_INTERNAL_TOKEN"] = runtime_token

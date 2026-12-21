@@ -516,10 +516,19 @@ class _HttpClientBase:
         transport: Any = "streamable_http",
         url: Any = "",
         headers: dict[str, str] | None = None,
-        timeout: float = 30,
-        sse_read_timeout: float = 60 * 5,
+        timeout: float | None = None,
+        sse_read_timeout: float | None = None,
         **client_kwargs: Any,
     ) -> None:
+        from ...app.mcp.constants import (
+            MCP_CONNECT_TIMEOUT_SECONDS,
+            MCP_READ_TIMEOUT_SECONDS,
+        )
+
+        if timeout is None:
+            timeout = MCP_CONNECT_TIMEOUT_SECONDS
+        if sse_read_timeout is None:
+            sse_read_timeout = MCP_READ_TIMEOUT_SECONDS
         for label, value in (
             ("name", name),
             ("transport", transport),

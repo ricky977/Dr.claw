@@ -23,6 +23,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from ..mcp.constants import MCP_OAUTH_HTTP_TIMEOUT_SECONDS
 from ..driver_config_service import DriverConfigService
 from ...drivers.adapters.mcp_console import (
     attach_mcp_oauth_credential,
@@ -123,7 +124,7 @@ async def _fetch_json(
 ) -> Optional[dict]:
     """Fetch JSON from url; return None on any error."""
     try:
-        resp = await client.get(url, timeout=10.0)
+        resp = await client.get(url, timeout=MCP_OAUTH_HTTP_TIMEOUT_SECONDS)
         if resp.status_code == 200:
             return resp.json()
     except Exception as exc:
@@ -137,7 +138,10 @@ async def _probe_resource_metadata_url(
 ) -> Optional[str]:
     """Return resource_metadata URL from 401 WWW-Authenticate header."""
     try:
-        resp = await client.get(mcp_url, timeout=10.0)
+        resp = await client.get(
+            mcp_url,
+            timeout=MCP_OAUTH_HTTP_TIMEOUT_SECONDS,
+        )
         if resp.status_code != 401:
             return None
         www_auth = resp.headers.get("www-authenticate", "")
@@ -280,7 +284,7 @@ async def _dynamic_register(
             resp = await client.post(
                 registration_endpoint,
                 json=payload,
-                timeout=10.0,
+                timeout=MCP_OAUTH_HTTP_TIMEOUT_SECONDS,
             )
             if resp.status_code in (200, 201):
                 return resp.json().get("client_id")
@@ -555,7 +559,7 @@ async def _exchange_code_for_tokens(
             resp = await client.post(
                 session.token_endpoint,
                 data=token_data,
-                timeout=15.0,
+                timeout=MCP_OAUTH_HTTP_TIMEOUT_SECONDS,
             )
     except Exception as exc:
         raise ValueError(f"Token exchange request failed: {exc}") from exc

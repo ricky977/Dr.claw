@@ -1,0 +1,18 @@
+# Dr.Claw Hub 多用户默认配置（面向 CentOS 离线容器部署）
+version: 1
+
+control_plane:
+  registration:
+    # 院内默认采用邀请制注册（管理员在后台生成邀请码添加医生账号）
+    # 如需开放自主注册可改为 open；禁止新注册改为 closed
+    mode: invite
+    default_role: user
+  proxy:
+    max_request_size_mb: 1024
+    request_idle_timeout_seconds: 600
+    response_header_timeout_seconds: 600
+    connect_timeout_seconds: 30
+
+runtime:
+  # 单容器内使用 local 进程隔离，避免 CentOS 离线环境依赖 Docker-in-Docker
+  provisioner: local

@@ -360,12 +360,13 @@ def _clean_expired_revocations() -> None:
 def is_auth_enabled() -> bool:
     """Check whether authentication is enabled via environment variable.
 
-    Returns ``True`` when ``QWENPAW_AUTH_ENABLED`` is set to a truthy
-    value (``true``, ``1``, ``yes``).  The presence of a registered
-    user is checked separately by the middleware so that the first
-    user can still reach the registration page.
+    Dr.Claw private deployments enable authentication by default.
+    Set ``DRCLAW_AUTH_ENABLED`` (or ``QWENPAW_AUTH_ENABLED``) to
+    ``false`` / ``0`` / ``no`` to disable.
     """
-    env_flag = EnvVarLoader.get_str("QWENPAW_AUTH_ENABLED", "").strip().lower()
+    env_flag = (
+        EnvVarLoader.get_str("DRCLAW_AUTH_ENABLED", "true").strip().lower()
+    )
     return env_flag in ("true", "1", "yes")
 
 

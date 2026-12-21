@@ -631,17 +631,26 @@ async def lifespan(  # pylint: disable=too-many-statements,too-many-branches
                 startup_display.mark_finalizing()
 
             provider_manager.start_local_model_resume(local_model_manager)
-            startup_provider_ids = provider_manager.startup_sync_provider_ids()
-            asyncio.create_task(
-                provider_manager.sync_startup_provider_models(
-                    startup_provider_ids,
-                ),
-                name="qwenpaw-provider-model-sync",
-            )
-            asyncio.create_task(
-                provider_manager.sync_remote_catalogs(),
-                name="qwenpaw-provider-catalog-sync",
-            )
+            _offline_mode = EnvVarLoader.get_bool("DRCLAW_OFFLINE_MODE", True)
+            if not _offline_mode:
+                startup_provider_ids = (
+                    provider_manager.startup_sync_provider_ids()
+                )
+                asyncio.create_task(
+                    provider_manager.sync_startup_provider_models(
+                        startup_provider_ids,
+                    ),
+                    name="qwenpaw-provider-model-sync",
+                )
+                asyncio.create_task(
+                    provider_manager.sync_remote_catalogs(),
+                    name="qwenpaw-provider-catalog-sync",
+                )
+            else:
+                logger.info(
+                    "Dr.Claw offline mode active: skipping remote provider "
+                    "catalog and startup model sync",
+                )
 
             # Phase 2: load remaining plugins (channel plugins already
             # loaded — load_plugin skips them automatically)
@@ -738,7 +747,13 @@ async def lifespan(  # pylint: disable=too-many-statements,too-many-branches
 
     community_service = CommunityConnectionService()
     app.state.community_connection_service = community_service
-    community_task = asyncio.create_task(community_service.poll_loop())
+    community_task: asyncio.Task | None = None
+    if not EnvVarLoader.get_bool("DRCLAW_OFFLINE_MODE", True):
+        community_task = asyncio.create_task(community_service.poll_loop())
+    else:
+        logger.info(
+            "Dr.Claw offline mode active: skipping community connection poll",
+        )
     _bg_task = asyncio.create_task(_background_startup())
     daily_telemetry = start_daily_telemetry()
 
@@ -746,9 +761,10 @@ async def lifespan(  # pylint: disable=too-many-statements,too-many-branches
         yield
     finally:
         await daily_telemetry.close()
-        community_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await community_task
+        if community_task is not None:
+            community_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await community_task
         await community_service.close()
 
         # Cancel background startup if still in progress

@@ -787,37 +787,9 @@ def _apply_legacy_qa_disable_for_migration(config) -> None:
 
 
 def ensure_qa_agent_exists() -> None:
-    """Ensure the builtin QA agent profile and workspace exist.
-
-    On **first creation** only, ``skills/`` is seeded from
-    ``BUILTIN_QA_AGENT_SKILL_NAMES`` (e.g. ``guidance``,
-    ``qwenpaw_source_index``), and built-in tools are restricted (see
-    ``build_qa_agent_tools_config``).
-    After that, the user may change skills and tools freely; we do not
-    overwrite their choices on later startups.
-
-    If the canonical QA workspace path is already used by another agent id,
-    builtin creation is **skipped** (with a warning) so that workspace's
-    ``agent.json`` is not overwritten.
-
-    On **first creation** of the current builtin QA id, if
-    ``LEGACY_QA_AGENT_ID`` is still in ``profiles``, it is set to
-    ``enabled=False`` and ``active_agent`` is moved off it if needed. This runs
-    only once (when the new slot appears), so users may re-enable the legacy
-    agent afterward without it being disabled on every startup.
-
-    Note:
-        This function catches all exceptions internally and never raises.
-        Errors are logged for graceful degradation.
-    """
-    try:
-        _do_ensure_qa_agent()
-    except Exception as e:
-        logger.error(
-            f"Failed to ensure QA agent exists: {e}. "
-            "QA agent will not be available.",
-            exc_info=True,
-        )
+    """No-op in Dr.Claw private deployments (builtin QA agent removed)."""
+    logger.debug("Skipping builtin QA agent creation in Dr.Claw.")
+    return
 
 
 def _do_ensure_qa_agent() -> None:
