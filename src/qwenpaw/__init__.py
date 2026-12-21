@@ -3,6 +3,14 @@ import logging
 import os
 import time
 
+# Mirror DRCLAW_* (and legacy COPAW_*) to QWENPAW_* before any module reads env vars.
+from .env_resolve import (
+    get_env as _resolve_env,
+    sync_drclaw_env_aliases as _sync_drclaw_env_aliases,
+)
+
+_sync_drclaw_env_aliases()
+
 # Acquire environment custody before compatibility shims or third-party imports.
 # The lazy plugins package and this module are stdlib-only and PYZ compatible.
 from .plugins import dependency_maintenance as _environment_custody
@@ -20,7 +28,7 @@ from . import _compat as _compat_bootstrap  # noqa: E402
 from .utils.logging import setup_logger  # noqa: E402
 
 # Fallback before we can safely read canonical constant definitions.
-LOG_LEVEL_ENV = "QWENPAW_LOG_LEVEL"
+LOG_LEVEL_ENV = "DRCLAW_LOG_LEVEL"
 
 _bootstrap_err: Exception | None = None
 try:
@@ -29,12 +37,13 @@ try:
     from .envs import load_envs_into_environ
 
     load_envs_into_environ()
+    _sync_drclaw_env_aliases()
 except Exception as exc:
     # Best effort: package import should not fail if env bootstrap fails.
     _bootstrap_err = exc
 
 _t0 = time.perf_counter()
-setup_logger(os.environ.get(LOG_LEVEL_ENV, "info"))
+setup_logger(_resolve_env(LOG_LEVEL_ENV, "info"))
 
 if _bootstrap_err is not None:
     logging.getLogger(__name__).warning(

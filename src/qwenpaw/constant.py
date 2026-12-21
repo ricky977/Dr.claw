@@ -4,20 +4,26 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .env_resolve import get_env as _resolve_env, sync_drclaw_env_aliases
+
 # Load .env file from project root before reading any env vars
 _env_path = Path(__file__).resolve().parent.parent.parent / ".env"
-if not os.environ.get("QWENPAW_RUNTIME_ID") and _env_path.exists():
+if not _resolve_env("DRCLAW_RUNTIME_ID") and _env_path.exists():
     load_dotenv(_env_path)
+sync_drclaw_env_aliases()
 
 
 class EnvVarLoader:
-    """Load and parse environment variables with type-safe defaults."""
+    """Load and parse environment variables with type-safe defaults.
+
+    Resolves ``DRCLAW_*`` > ``QWENPAW_*`` > ``COPAW_*`` automatically.
+    """
 
     @staticmethod
     def get_bool(env_var: str, default: bool = False) -> bool:
         """Get a boolean environment variable,
         interpreting common truthy values."""
-        val = os.getenv(env_var, str(default)).lower()
+        val = _resolve_env(env_var, str(default)).lower()
         return val in ("true", "1", "yes")
 
     @staticmethod
@@ -31,7 +37,7 @@ class EnvVarLoader:
         """Get a float environment variable with optional bounds
         and infinity handling."""
         try:
-            value = float(os.getenv(env_var, str(default)))
+            value = float(_resolve_env(env_var, str(default)))
             if min_value is not None and value < min_value:
                 return min_value
             if max_value is not None and value > max_value:
@@ -53,7 +59,7 @@ class EnvVarLoader:
     ) -> int:
         """Get an integer environment variable with optional bounds."""
         try:
-            value = int(os.getenv(env_var, str(default)))
+            value = int(_resolve_env(env_var, str(default)))
             if min_value is not None and value < min_value:
                 return min_value
             if max_value is not None and value > max_value:
@@ -65,11 +71,11 @@ class EnvVarLoader:
     @staticmethod
     def get_str(env_var: str, default: str = "") -> str:
         """Get a string environment variable with a default fallback."""
-        return os.getenv(env_var, default)
+        return _resolve_env(env_var, default)
 
 
 CUSTOM_AGENT_STARTUP_CONCURRENCY_ENV = (
-    "QWENPAW_CUSTOM_AGENT_STARTUP_CONCURRENCY"
+    "DRCLAW_CUSTOM_AGENT_STARTUP_CONCURRENCY"
 )
 DEFAULT_CUSTOM_AGENT_STARTUP_CONCURRENCY = 5
 CUSTOM_AGENT_STARTUP_CONCURRENCY = EnvVarLoader.get_int(
@@ -80,30 +86,35 @@ CUSTOM_AGENT_STARTUP_CONCURRENCY = EnvVarLoader.get_int(
 
 
 # WORKING_DIR priority:
-# 1. QWENPAW_WORKING_DIR env var is set → use it
-# 2. ~/.copaw exists (legacy installation) → use it as-is
-# 3. Default → ~/.qwenpaw
-_explicit_working_dir = EnvVarLoader.get_str("QWENPAW_WORKING_DIR")
+# 1. DRCLAW_WORKING_DIR (or QWENPAW_/COPAW_ legacy) env var is set -> use it
+# 2. ~/.copaw exists (legacy installation) -> use it as-is
+# 3. ~/.qwenpaw exists (legacy installation) -> use it as-is
+# 4. Default -> ~/.drclaw
+_explicit_working_dir = EnvVarLoader.get_str("DRCLAW_WORKING_DIR")
 if _explicit_working_dir:
     WORKING_DIR = Path(_explicit_working_dir).expanduser().resolve()
 else:
     _legacy_copaw_dir = Path("~/.copaw").expanduser()
+    _legacy_qwenpaw_dir = Path("~/.qwenpaw").expanduser()
     if _legacy_copaw_dir.exists():
         WORKING_DIR = _legacy_copaw_dir.resolve()
+    elif _legacy_qwenpaw_dir.exists():
+        WORKING_DIR = _legacy_qwenpaw_dir.resolve()
     else:
-        WORKING_DIR = Path("~/.qwenpaw").expanduser().resolve()
-# Load user-level .env (e.g. ~/.qwenpaw/.env) after WORKING_DIR is resolved.
+        WORKING_DIR = Path("~/.drclaw").expanduser().resolve()
+# Load user-level .env (e.g. ~/.drclaw/.env) after WORKING_DIR is resolved.
 # Repo root .env was loaded at the top of this module; it takes precedence
 # over the user-level file because load_dotenv(..., override=False) keeps
 # existing values.
 _user_env_path = WORKING_DIR / ".env"
-if not os.environ.get("QWENPAW_RUNTIME_ID") and _user_env_path.exists():
+if not _resolve_env("DRCLAW_RUNTIME_ID") and _user_env_path.exists():
     load_dotenv(_user_env_path)
+    sync_drclaw_env_aliases()
 
 SECRET_DIR = (
     Path(
         EnvVarLoader.get_str(
-            "QWENPAW_SECRET_DIR",
+            "DRCLAW_SECRET_DIR",
             f"{WORKING_DIR}.secret",
         ),
     )
@@ -112,9 +123,9 @@ SECRET_DIR = (
 )
 
 # Env key for overriding the OS keychain account used for the master key.
-KEYRING_ACCOUNT_ENV = "QWENPAW_KEYRING_ACCOUNT"
+KEYRING_ACCOUNT_ENV = "DRCLAW_KEYRING_ACCOUNT"
 
-PROJECT_NAME = "QwenPaw"
+PROJECT_NAME = "DrClaw"
 
 # Message metadata tags shared across agent middleware and memory managers.
 QWENPAW_MESSAGE_TAG_KEY = "qwenpaw_tag"
@@ -145,10 +156,13 @@ CODING_PROJECT_SUBDIR = "coding_projects"
 
 
 def _resolve_docs_dir() -> Path | None:
-    """Find QwenPaw documentation directory across all install methods."""
+    """Find Dr.Claw documentation directory across all install methods."""
     _pkg_docs = Path(__file__).resolve().parent / "docs"
     if _pkg_docs.is_dir() and any(_pkg_docs.glob("*.md")):
         return _pkg_docs
+    _repo_docs = Path(__file__).resolve().parents[2] / "docs"
+    if _repo_docs.is_dir() and any(_repo_docs.glob("*.md")):
+        return _repo_docs
     _src_docs = (
         Path(__file__).resolve().parents[2] / "website" / "public" / "docs"
     )
@@ -231,11 +245,14 @@ DEBUG_HISTORY_FILE = EnvVarLoader.get_str(
 MAX_LOAD_HISTORY_COUNT = 10000
 
 # Env key for app log level (used by CLI and app load for reload child).
-LOG_LEVEL_ENV = "QWENPAW_LOG_LEVEL"
+LOG_LEVEL_ENV = "DRCLAW_LOG_LEVEL"
 
 # Fixed desktop backend port. When set, get_stable_port() uses this port
 # instead of auto-assigning.
-QWENPAW_DESKTOP_PORT = EnvVarLoader.get_str("QWENPAW_DESKTOP_PORT")
+DEFAULT_DESKTOP_PORT = 8088
+DEFAULT_DESKTOP_API_HOST = "0.0.0.0"
+DRCLAW_DESKTOP_PORT = EnvVarLoader.get_str("DRCLAW_DESKTOP_PORT")
+QWENPAW_DESKTOP_PORT = DRCLAW_DESKTOP_PORT
 
 # Env to indicate running inside a container (e.g. Docker). Set to 1/true/yes.
 RUNNING_IN_CONTAINER = EnvVarLoader.get_bool(
@@ -297,7 +314,7 @@ MEMORY_COMPACT_RATIO = EnvVarLoader.get_float(
 # CORS configuration — comma-separated list of allowed origins for dev mode.
 # Example: QWENPAW_CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 # When unset, CORS middleware is not applied.
-CORS_ORIGINS = EnvVarLoader.get_str("QWENPAW_CORS_ORIGINS", "").strip()
+CORS_ORIGINS = EnvVarLoader.get_str("DRCLAW_CORS_ORIGINS", "*").strip()
 
 # Upload size limit (MB).  None = no limit.
 UPLOAD_MAX_SIZE_MB: int | None = (
