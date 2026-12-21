@@ -1,0 +1,15 @@
+{
+  "id": "openim",
+  "name": "OpenIM",
+  "version": "0.1.0",
+  "type": "channel",
+  "description": "OpenIM messaging channel for Dr.Claw mobile app via outbound WebSocket.",
+  "author": "Dr.Claw Team",
+  "entry": {
+    "descriptor": "channel.json"
+  },
+  "qwenpaw_version": {
+    "min": "2.3.0"
+  },
+  "publish": false
+}

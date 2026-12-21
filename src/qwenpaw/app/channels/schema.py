@@ -36,6 +36,7 @@ BUILTIN_CHANNEL_TYPES = (
     "qq",
     "telegram",
     "mqtt",
+    "openim",
     "console",
     "voice",
     "sip",

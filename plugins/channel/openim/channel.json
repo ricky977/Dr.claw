@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "channel_key": "openim",
+  "label": {
+    "en": "OpenIM",
+    "zh": "OpenIM (Dr.Claw App)"
+  },
+  "process_mode": "runner_process",
+  "dependency_mode": "shared",
+  "entrypoint": {
+    "scope": "runner",
+    "module": "qwenpaw_channel_openim.driver",
+    "qualname": "OpenIMDriver"
+  },
+  "requirements_file": "requirements.txt",
+  "config_schema": {
+    "description": "OpenIM channel: api_url, app_id, app_secret; optional ws_url,\nadmin_user_id, platform_id.\n\nReceives and sends via outbound WebSocket long connection.\napp_id: encoded App ID (cli_ + hex) or raw OpenIM robot userID.\napp_secret: sealed 32-char App Secret or plain OpenIM secret.\nshare_session_in_group: if True, all group members share one session;\nif False (default), each member gets an independent session.",
+    "properties": {
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "bot_prefix": {
+        "default": "",
+        "title": "Bot Prefix",
+        "type": "string"
+      },
+      "show_tool_calls": {
+        "default": false,
+        "title": "Show Tool Calls",
+        "type": "boolean"
+      },
+      "show_tool_results": {
+        "default": false,
+        "title": "Show Tool Results",
+        "type": "boolean"
+      },
+      "tool_call_max_length": {
+        "default": 200,
+        "minimum": 0,
+        "title": "Tool Call Max Length",
+        "type": "integer"
+      },
+      "tool_result_max_length": {
+        "default": 500,
+        "minimum": 0,
+        "title": "Tool Result Max Length",
+        "type": "integer"
+      },
+      "show_thinking": {
+        "default": false,
+        "title": "Show Thinking",
+        "type": "boolean"
+      },
+      "dm_policy": {
+        "default": "open",
+        "enum": [
+          "open",
+          "allowlist"
+        ],
+        "title": "Dm Policy",
+        "type": "string"
+      },
+      "group_policy": {
+        "default": "open",
+        "enum": [
+          "open",
+          "allowlist"
+        ],
+        "title": "Group Policy",
+        "type": "string"
+      },
+      "allow_from": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Allow From",
+        "type": "array"
+      },
+      "deny_message": {
+        "default": "",
+        "title": "Deny Message",
+        "type": "string"
+      },
+      "require_mention": {
+        "default": false,
+        "title": "Require Mention",
+        "type": "boolean"
+      },
+      "no_text_debounce": {
+        "default": true,
+        "title": "No Text Debounce",
+        "type": "boolean"
+      },
+      "access_control_dm": {
+        "default": false,
+        "title": "Access Control Dm",
+        "type": "boolean"
+      },
+      "access_control_group": {
+        "default": false,
+        "title": "Access Control Group",
+        "type": "boolean"
+      },
+      "dm_disabled": {
+        "default": false,
+        "title": "Dm Disabled",
+        "type": "boolean"
+      },
+      "group_disabled": {
+        "default": false,
+        "title": "Group Disabled",
+        "type": "boolean"
+      },
+      "api_url": {
+        "default": "",
+        "title": "Api Url",
+        "type": "string"
+      },
+      "app_id": {
+        "default": "",
+        "title": "App Id",
+        "type": "string"
+      },
+      "app_secret": {
+        "default": "",
+        "title": "App Secret",
+        "type": "string"
+      },
+      "ws_url": {
+        "default": "",
+        "title": "Ws Url",
+        "type": "string"
+      },
+      "admin_user_id": {
+        "default": "imAdmin",
+        "title": "Admin User Id",
+        "type": "string"
+      },
+      "platform_id": {
+        "default": 7,
+        "title": "Platform Id",
+        "type": "integer"
+      },
+      "share_session_in_group": {
+        "default": false,
+        "title": "Share Session In Group",
+        "type": "boolean"
+      }
+    },
+    "title": "OpenIMConfig",
+    "type": "object"
+  },
+  "config_fields": [
+    "enabled",
+    "bot_prefix",
+    "show_tool_calls",
+    "show_tool_results",
+    "tool_call_max_length",
+    "tool_result_max_length",
+    "show_thinking",
+    "dm_policy",
+    "group_policy",
+    "allow_from",
+    "deny_message",
+    "require_mention",
+    "no_text_debounce",
+    "access_control_dm",
+    "access_control_group",
+    "dm_disabled",
+    "group_disabled",
+    "api_url",
+    "app_id",
+    "app_secret",
+    "ws_url",
+    "admin_user_id",
+    "platform_id",
+    "share_session_in_group"
+  ],
+  "capabilities": [
+    "approval_card",
+    "channel.generic.v1",
+    "media",
+    "send.semantic_parts.v1"
+  ]
+}

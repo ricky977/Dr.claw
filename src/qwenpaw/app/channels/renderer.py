@@ -522,7 +522,13 @@ class MessageRenderer:
                             "rendered",
                         )
         if not result and msg_type and not suppressed_tool_data:
-            append(TextContent(text=f"[Message type: {msg_type}]"), "rendered")
+            # 空 MESSAGE 不再下发调试占位文案（否则 OpenIM/App 会显示
+            # 「[Message type: MessageType.MESSAGE]」）。
+            if msg_type != MessageType.MESSAGE:
+                append(
+                    TextContent(text=f"[Message type: {msg_type}]"),
+                    "rendered",
+                )
         return result
 
     def parts_to_text(

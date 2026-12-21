@@ -134,6 +134,13 @@ OFFICIAL_CHANNELS: tuple[dict[str, str], ...] = (
         "icon": "",
         "doc_url": "https://qwenpaw.agentscope.io/docs/channels",
     },
+    {
+        "channel_key": "openim",
+        "plugin_id": "openim",
+        "source_dir": "openim",
+        "icon": "",
+        "doc_url": "",
+    },
 )
 
 

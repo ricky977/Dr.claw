@@ -509,6 +509,29 @@ class MQTTConfig(BaseChannelConfig):
     tls_keyfile: Optional[str] = None
 
 
+class OpenIMConfig(BaseChannelConfig):
+    """OpenIM channel: api_url, app_id, app_secret; optional ws_url,
+    admin_user_id, platform_id.
+
+    Receives and sends via outbound WebSocket long connection.
+    app_id: encoded App ID (cli_ + hex) or raw OpenIM robot userID.
+    app_secret: sealed 32-char App Secret or plain OpenIM secret.
+    share_session_in_group: if True, all group members share one session;
+    if False (default), each member gets an independent session.
+    """
+
+    show_tool_calls: bool = False
+    show_tool_results: bool = False
+    show_thinking: bool = False
+    api_url: str = ""
+    app_id: str = ""
+    app_secret: str = ""
+    ws_url: str = ""
+    admin_user_id: str = "imAdmin"
+    platform_id: int = 7
+    share_session_in_group: bool = False
+
+
 class MattermostConfig(BaseChannelConfig):
     """Mattermost channel: WebSocket polling and REST API."""
 
@@ -719,6 +742,7 @@ class ChannelConfig(BaseModel):
     telegram: TelegramConfig = TelegramConfig()
     mattermost: MattermostConfig = MattermostConfig()
     mqtt: MQTTConfig = MQTTConfig()
+    openim: OpenIMConfig = OpenIMConfig()
     console: ConsoleConfig = ConsoleConfig()
     matrix: MatrixConfig = MatrixConfig()
     voice: VoiceChannelConfig = VoiceChannelConfig()
@@ -3512,6 +3536,7 @@ ChannelConfigUnion = Union[
     TelegramConfig,
     MattermostConfig,
     MQTTConfig,
+    OpenIMConfig,
     ConsoleConfig,
     MatrixConfig,
     VoiceChannelConfig,
