@@ -11,16 +11,25 @@ from .models import RuntimeRecord
 from .user_profile import runtime_workspace
 
 
-def prepare_workspace_paths(record: RuntimeRecord, previous: str) -> None:
+def prepare_workspace_paths(
+    record: RuntimeRecord,
+    previous: str,
+    *,
+    use_virtual_workspace: bool | None = None,
+) -> None:
     """Relocate directory fields on restart without changing user content."""
     root = record.working_dir.resolve()
-    target = (
-        runtime_workspace(record)
-        if record.provisioner == "docker" or sys.platform == "linux"
-        else str(root)
-    )
+    virtual_workspace = runtime_workspace(record)
+    if use_virtual_workspace is None:
+        use_virtual_workspace = (
+            record.provisioner == "docker" or sys.platform == "linux"
+        )
+    target = virtual_workspace if use_virtual_workspace else str(root)
     # The former Docker mount is an input to migration, never a new alias.
-    sources = (str(root), previous, "/app/working")
+    source_list = [str(root), previous, "/app/working"]
+    if not use_virtual_workspace and virtual_workspace not in source_list:
+        source_list.append(virtual_workspace)
+    sources = tuple(source_list)
 
     def relocate(value):
         if not isinstance(value, str):

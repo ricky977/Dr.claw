@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import mimetypes
 import os
 import shutil
@@ -16,8 +17,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from typing import IO, Any, Mapping, Protocol, Sequence
 
+from ..env_resolve import get_env
 from .user_profile import runtime_workspace
 from .models import RuntimeRecord
+
+_logger = logging.getLogger(__name__)
 
 
 class ProcessIsolationError(RuntimeError):
@@ -112,12 +116,19 @@ def _runtime_root(record: RuntimeRecord) -> Path:
 def _read_roots() -> list[Path]:
     source_root = Path(__file__).resolve().parents[2]
     roots = {
+        Path("/etc/alternatives").resolve(),
         Path("/etc/ca-certificates").resolve(),
+        Path("/etc/fonts").resolve(),
         Path("/etc/hosts").resolve(),
+        Path("/etc/ld.so.cache"),
+        Path("/etc/ld.so.conf"),
+        Path("/etc/ld.so.conf.d").resolve(),
+        Path("/etc/localtime"),
         Path("/etc/nsswitch.conf").resolve(),
         Path("/etc/resolv.conf"),
         Path("/etc/ssl/certs").resolve(),
         Path("/etc/pki/tls/certs").resolve(),
+        Path("/etc/timezone"),
         Path(sys.base_prefix).resolve(),
         Path(sys.executable).resolve(),
         Path(sys.prefix).resolve(),
@@ -128,8 +139,13 @@ def _read_roots() -> list[Path]:
         repository_root = source_root.parent
         roots.add(repository_root / "packages" / "qwenpawmail-mcp" / "src")
         roots.add(repository_root / "website" / "public" / "docs")
+        roots.add(repository_root / "docs")
         roots.add(repository_root / "console" / "dist")
-    return sorted((path for path in roots if path.exists()), key=str)
+    etc_root = Path("/etc").resolve()
+    return sorted(
+        (path for path in roots if path.exists() and path != etc_root),
+        key=str,
+    )
 
 
 class LinuxBubblewrapIsolator(ProcessIsolator):
@@ -215,8 +231,11 @@ class LinuxBubblewrapIsolator(ProcessIsolator):
                 "TEMP": f"{workspace}/tmp",
                 "TMPDIR": f"{workspace}/tmp",
                 "QWENPAW_WORKING_DIR": workspace,
+                "DRCLAW_WORKING_DIR": workspace,
                 "QWENPAW_SECRET_DIR": "/secrets",
+                "DRCLAW_SECRET_DIR": "/secrets",
                 "QWENPAW_BACKUP_DIR": "/backups",
+                "DRCLAW_BACKUP_DIR": "/backups",
             },
         )
         self._probe(args, runtime_root, sandbox_environment)
@@ -588,11 +607,113 @@ class UnsupportedProcessIsolator(ProcessIsolator):
         raise ProcessIsolationError(self._reason)
 
 
+def _is_running_in_container() -> bool:
+    """Detect whether Hub itself already executes inside a Linux container."""
+    flag = get_env("DRCLAW_RUNNING_IN_CONTAINER", "").strip().lower()
+    if flag in {"1", "true", "yes", "on"}:
+        return True
+    if flag in {"0", "false", "no", "off"}:
+        return False
+    return (
+        Path("/.dockerenv").exists()
+        or Path("/run/.containerenv").exists()
+    )
+
+
+class LinuxContainerTenantIsolator(ProcessIsolator):
+    """Per-tenant directory & env isolator when Docker restricts nested bwrap."""
+
+    name = "linux-container-tenant"
+
+    def prepare(
+        self,
+        record: RuntimeRecord,
+        command: Sequence[str],
+        environment: Mapping[str, str],
+    ) -> IsolatedLaunch:
+        """Isolate tenant directories inside an already-confined container."""
+        runtime_root = _runtime_root(record)
+        working_dir = record.working_dir.resolve()
+        secret_dir = record.secret_dir.resolve()
+        backup_dir = record.backup_dir.resolve()
+        tmp_dir = working_dir / "tmp"
+        for directory in (
+            runtime_root,
+            working_dir,
+            tmp_dir,
+            secret_dir,
+            backup_dir,
+            record.log_file.resolve().parent,
+        ):
+            directory.mkdir(parents=True, exist_ok=True)
+            try:
+                os.chmod(directory, 0o700)
+            except OSError:
+                pass
+        sandbox_environment = dict(environment)
+        sandbox_environment.update(
+            {
+                "HOME": str(working_dir),
+                "PWD": str(working_dir),
+                "TMP": str(tmp_dir),
+                "TEMP": str(tmp_dir),
+                "TMPDIR": str(tmp_dir),
+                "QWENPAW_WORKING_DIR": str(working_dir),
+                "DRCLAW_WORKING_DIR": str(working_dir),
+                "QWENPAW_SECRET_DIR": str(secret_dir),
+                "DRCLAW_SECRET_DIR": str(secret_dir),
+                "QWENPAW_BACKUP_DIR": str(backup_dir),
+                "DRCLAW_BACKUP_DIR": str(backup_dir),
+            },
+        )
+        return IsolatedLaunch(list(command), sandbox_environment)
+
+
+class LinuxAutoContainerIsolator(ProcessIsolator):
+    """Prefer bubblewrap inside Linux containers, falling back if blocked."""
+
+    name = "linux-bubblewrap"
+
+    def __init__(
+        self,
+        primary: ProcessIsolator | None = None,
+        fallback: ProcessIsolator | None = None,
+    ) -> None:
+        self._primary = primary or LinuxBubblewrapIsolator()
+        self._fallback = fallback or LinuxContainerTenantIsolator()
+        self._warned_fallback = False
+
+    def prepare(
+        self,
+        record: RuntimeRecord,
+        command: Sequence[str],
+        environment: Mapping[str, str],
+    ) -> IsolatedLaunch:
+        try:
+            return self._primary.prepare(record, command, environment)
+        except ProcessIsolationError as exc:
+            if not self._warned_fallback:
+                self._warned_fallback = True
+                self.name = self._fallback.name
+                _logger.warning(
+                    "Nested bubblewrap unavailable inside container (%s); "
+                    "falling back to container-scoped tenant directory "
+                    "isolation.",
+                    exc,
+                )
+            return self._fallback.prepare(record, command, environment)
+
+
 def platform_process_isolator() -> ProcessIsolator:
     """Select the required OS isolation adapter."""
     if sys.platform == "darwin":
         return MacOSSeatbeltIsolator()
     if sys.platform.startswith("linux"):
+        mode = get_env("DRCLAW_HUB_LINUX_ISOLATION", "auto").strip().lower()
+        if mode == "container":
+            return LinuxContainerTenantIsolator()
+        if mode == "auto" and _is_running_in_container():
+            return LinuxAutoContainerIsolator()
         return LinuxBubblewrapIsolator()
     if sys.platform == "win32":
         from .windows_process_isolation import WindowsAppContainerIsolator

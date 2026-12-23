@@ -95,6 +95,10 @@ _PUBLIC_PREFIXES: tuple[str, ...] = (
     "/assets/",
     "/logo.png",
     "/qwenpaw-symbol.svg",
+    "/drclaw.png",
+    "/drclaw-dark.png",
+    "/drclaw-symbol.svg",
+    "/favicon.ico",
     "/api/frontend_plugin/",
 )
 

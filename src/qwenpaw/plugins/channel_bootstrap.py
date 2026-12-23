@@ -178,7 +178,11 @@ def default_channel_preset():
     """Use trusted deployment defaults only when initializing policy."""
     if getattr(sys, "frozen", False):
         return runtime_manifest()[-1]
-    preset = os.environ.get("QWENPAW_CHANNEL_PRESET", "light")
+    preset = (
+        os.environ.get("DRCLAW_CHANNEL_PRESET")
+        or os.environ.get("QWENPAW_CHANNEL_PRESET")
+        or "light"
+    )
     if preset not in {"light", "channels-full"}:
         raise ValueError("CHANNEL_PRESET_INVALID")
     return preset

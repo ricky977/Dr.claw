@@ -58,12 +58,7 @@ class LocalProcessRuntimeProvisioner(RuntimeProvisioner):
         self._start_timeout = start_timeout
         self._stop_timeout = stop_timeout
         self._isolator = isolator or platform_process_isolator()
-        if self._isolator.name == "macos-seatbelt":
-            self.security_level = "isolated-local"
-        elif self._isolator.name == "linux-bubblewrap":
-            self.security_level = "isolated-local-shared-network"
-        elif self._isolator.name == "windows-appcontainer":
-            self.security_level = "isolated-local-windows-appcontainer"
+        self._sync_security_level()
         self._processes: dict[str, ManagedProcess] = {}
         self._log_handles: dict[str, IO[str]] = {}
         self._windows_tunnels: dict[str, WindowsReverseTunnelBroker] = {}
@@ -71,6 +66,16 @@ class LocalProcessRuntimeProvisioner(RuntimeProvisioner):
             max_workers=1,
             thread_name_prefix="qwenpaw-runtime-launcher",
         )
+
+    def _sync_security_level(self) -> None:
+        if self._isolator.name == "macos-seatbelt":
+            self.security_level = "isolated-local"
+        elif self._isolator.name == "linux-bubblewrap":
+            self.security_level = "isolated-local-shared-network"
+        elif self._isolator.name == "linux-container-tenant":
+            self.security_level = "isolated-container-tenant"
+        elif self._isolator.name == "windows-appcontainer":
+            self.security_level = "isolated-local-windows-appcontainer"
 
     def preflight(self, root_dir: Path) -> RuntimeProvisionerAvailability:
         """Run the native isolation probes in a disposable runtime root."""
@@ -116,6 +121,7 @@ class LocalProcessRuntimeProvisioner(RuntimeProvisioner):
                         [sys.executable, "-B", "-c", "pass"],
                         environment,
                     )
+                    self._sync_security_level()
                 finally:
                     self._isolator.release(record.runtime_id)
         except Exception as exc:  # pylint: disable=broad-exception-caught
@@ -387,6 +393,32 @@ class LocalProcessRuntimeProvisioner(RuntimeProvisioner):
             "DRCLAW_OFFLINE_MODE",
             "true",
         )
+        channel_preset = (
+            os.environ.get("DRCLAW_CHANNEL_PRESET")
+            or os.environ.get("QWENPAW_CHANNEL_PRESET")
+            or (
+                "channels-full"
+                if environment["DRCLAW_OFFLINE_MODE"].strip().lower()
+                in {"1", "true", "yes", "on"}
+                else "light"
+            )
+        )
+        environment["QWENPAW_CHANNEL_PRESET"] = channel_preset
+        environment["DRCLAW_CHANNEL_PRESET"] = channel_preset
+        disabled_channels = os.environ.get(
+            "DRCLAW_DISABLED_CHANNELS",
+            os.environ.get("QWENPAW_DISABLED_CHANNELS", ""),
+        )
+        if disabled_channels:
+            environment["QWENPAW_DISABLED_CHANNELS"] = disabled_channels
+            environment["DRCLAW_DISABLED_CHANNELS"] = disabled_channels
+        enabled_channels = os.environ.get(
+            "DRCLAW_ENABLED_CHANNELS",
+            os.environ.get("QWENPAW_ENABLED_CHANNELS", ""),
+        )
+        if enabled_channels:
+            environment["QWENPAW_ENABLED_CHANNELS"] = enabled_channels
+            environment["DRCLAW_ENABLED_CHANNELS"] = enabled_channels
         runtime_token = credentials.get("QWENPAW_RUNTIME_INTERNAL_TOKEN")
         if runtime_token:
             environment["QWENPAW_RUNTIME_INTERNAL_TOKEN"] = runtime_token

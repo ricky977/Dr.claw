@@ -1,26 +1,40 @@
-version: '3.8'
-
-volumes:
-  qwenpaw-data:
-    name: qwenpaw-data
-  qwenpaw-secrets:
-    name: qwenpaw-secrets
-  qwenpaw-backups:
-    name: qwenpaw-backups
+networks:
+  drclaw-net:
+    name: drclaw-net
 
 services:
-  qwenpaw:
-    image: agentscope/qwenpaw:latest
+  drclaw:
+    image: ${DRCLAW_IMAGE:-drclaw:2.3.0}
+    pull_policy: never
     init: true
-    container_name: qwenpaw
-    restart: always
+    container_name: drclaw
+    restart: unless-stopped
     ports:
-      - "127.0.0.1:8088:8088"
-    # environment:
-    #   - QWENPAW_AUTH_ENABLED=true
-    #   - QWENPAW_AUTH_USERNAME=admin
-    #   - QWENPAW_AUTH_PASSWORD=yourpassword
+      - "${DRCLAW_HOST_PORT:-8088}:8088"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=Asia/Shanghai
+      - DRCLAW_RUNTIME_MODE=${DRCLAW_RUNTIME_MODE:-hub}
+      - DRCLAW_OFFLINE_MODE=true
+      - DRCLAW_CHANNEL_PRESET=channels-full
+      - DRCLAW_AUTH_ENABLED=true
+      - DRCLAW_PUBLIC_BASE_URL=${DRCLAW_PUBLIC_BASE_URL:-http://127.0.0.1:8088}
+      - DRCLAW_AUTH_USERNAME=${DRCLAW_AUTH_USERNAME:-admin}
+      - DRCLAW_AUTH_PASSWORD=${DRCLAW_AUTH_PASSWORD:-}
     volumes:
-      - qwenpaw-data:/app/working
-      - qwenpaw-secrets:/app/working.secret
-      - qwenpaw-backups:/app/working.backups
+      - ./drclaw/data:/app/working
+      - ./drclaw/secrets:/app/working.secret
+      - ./drclaw/backups:/app/working.backups
+    networks:
+      - drclaw-net
+
+  sensevoice:
+    image: ${REGISTRY:-ghcr.io/projectdrclaw}/sensevoice:cpu
+    pull_policy: never
+    container_name: drclaw-sensevoice
+    restart: unless-stopped
+    ports:
+      - "8898:8898"
+    networks:
+      - drclaw-net

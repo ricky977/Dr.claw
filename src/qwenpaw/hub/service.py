@@ -7,6 +7,7 @@ import asyncio
 import builtins
 import logging
 import re
+import sys
 import threading
 from collections.abc import Callable, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -264,7 +265,15 @@ class RuntimeService:
                 ),
             )
         try:
-            prepare_workspace_paths(starting, previous_workspace)
+            use_virtual_workspace = starting.provisioner == "docker" or (
+                sys.platform == "linux"
+                and provisioner.security_level != "isolated-container-tenant"
+            )
+            prepare_workspace_paths(
+                starting,
+                previous_workspace,
+                use_virtual_workspace=use_virtual_workspace,
+            )
             failure_metadata = starting.metadata
             credentials = self.credential_provider(starting)
             running = provisioner.start(starting, credentials)

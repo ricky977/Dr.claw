@@ -32,6 +32,7 @@ cookbook/_build
 # production
 /build
 dist/
+dist-offline/
 .wheelshim/
 # Console frontend build (generated in Docker/CI, do not commit)
 console/.cursor/

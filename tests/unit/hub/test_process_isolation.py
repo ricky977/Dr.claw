@@ -20,7 +20,9 @@ from qwenpaw.hub.local_provisioner import (
 from qwenpaw.hub.models import RuntimeRecord, RuntimeState
 from qwenpaw.hub.process_isolation import (
     IsolatedLaunch,
+    LinuxAutoContainerIsolator,
     LinuxBubblewrapIsolator,
+    LinuxContainerTenantIsolator,
     MacOSSeatbeltIsolator,
     ProcessIsolationError,
     ProcessIsolator,
@@ -185,6 +187,9 @@ def test_linux_command_mounts_only_runtime_root_writable(
     assert args[args.index("--chdir") + 1] == workspace
     assert launch.environment["HOME"] == workspace
     assert launch.environment["QWENPAW_WORKING_DIR"] == workspace
+    assert launch.environment["DRCLAW_WORKING_DIR"] == workspace
+    assert launch.environment["DRCLAW_SECRET_DIR"] == "/secrets"
+    assert launch.environment["DRCLAW_BACKUP_DIR"] == "/backups"
     assert str(record.working_dir.parent.parent) not in args
     assert str(repository / "packages" / "qwenpawmail-mcp" / "src") in (
         read_only_sources
@@ -822,3 +827,37 @@ def test_linux_runtime_filesystem_is_shared_and_persistent(
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_linux_auto_container_isolator_falls_back_when_bwrap_blocked(
+    tmp_path: Path,
+) -> None:
+    record = _record(tmp_path)
+    failing_bwrap = UnsupportedProcessIsolator("bwrap blocked by seccomp")
+    fallback = LinuxContainerTenantIsolator()
+    isolator = LinuxAutoContainerIsolator(
+        primary=failing_bwrap,
+        fallback=fallback,
+    )
+
+    launch = isolator.prepare(
+        record,
+        ["python", "-m", "qwenpaw"],
+        {"DRCLAW_WORKING_DIR": "/stale"},
+    )
+
+    assert isolator.name == "linux-container-tenant"
+    assert launch.command == ["python", "-m", "qwenpaw"]
+    assert launch.environment["DRCLAW_WORKING_DIR"] == str(
+        record.working_dir.resolve(),
+    )
+    assert launch.environment["QWENPAW_WORKING_DIR"] == str(
+        record.working_dir.resolve(),
+    )
+    assert launch.environment["DRCLAW_SECRET_DIR"] == str(
+        record.secret_dir.resolve(),
+    )
+    assert launch.environment["DRCLAW_BACKUP_DIR"] == str(
+        record.backup_dir.resolve(),
+    )
+

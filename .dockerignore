@@ -3,8 +3,10 @@
 .gitignore
 .idea
 .vscode
-*.md
+/*.md
 !README.md
+!docs/
+!docs/**
 
 # Python dev and cache
 __pycache__
@@ -38,6 +40,7 @@ website
 !website/public/docs/**
 console/node_modules
 console/dist
+dist-offline
 console/.vite
 node_modules
 **/node_modules

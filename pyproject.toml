@@ -110,6 +110,8 @@ include-package-data = true
 "qwenpaw.plugins.bundled.hub" = ["*/plugin.json"]
 # Dockerfile copies console build output to src/qwenpaw/console/ (no dist subdir).
 "qwenpaw" = [
+    "__main__.py",
+    "**/__main__.py",
     "local_models/runtime-release.json",
     "official_channels/*.json",
     "official_channels/*.zip",
@@ -212,6 +214,7 @@ channels = [
     "cachetools>=5.3",
     "peewee~=3.14",
     "msal>=1.20.0",
+    "openim-sdk-core>=0.1.11",
     "paho-mqtt>=2.0.0",
     "Pillow",
     "pillow>=10.0.0",

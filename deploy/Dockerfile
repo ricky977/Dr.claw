@@ -1,30 +1,37 @@
-# Use the pinned official Node image by default. Override NODE_IMAGE to use
-# an ACR mirror where Docker Hub is unavailable.
+# Dr.Claw 2.3.0 Multi-User Offline-Ready Image (Linux amd64 / CentOS Docker)
 ARG NODE_IMAGE=node:22.23.4-slim
 ARG UV_IMAGE=agentscope-registry.ap-southeast-1.cr.aliyuncs.com/agentscope/uv:0.13.4
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 
 # -----------------------------------------------------------------------------
-# Stage 1: build console frontend (dist not committed in repo).
+# Stage 1: build console frontend (zero external CDN links).
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS console-builder
+ARG NPM_REGISTRY
 WORKDIR /app
 COPY console /app/console
 COPY src/qwenpaw/plugins/frontend /app/src/qwenpaw/plugins/frontend
-RUN cd /app/console && npm ci --include=dev && npm run build
+RUN cd /app/console \
+    && npm config set registry "${NPM_REGISTRY}" \
+    && NODE_OPTIONS="--max-old-space-size=16384" npm ci --include=dev \
+    && NODE_OPTIONS="--max-old-space-size=16384" npm run build
 
 # Alias for uv binary so COPY --from can reference a build-arg image.
 FROM ${UV_IMAGE} AS uv-src
 
 # -----------------------------------------------------------------------------
-# Stage 2: runtime image with Python, Chromium, and app.
+# Stage 2: runtime image with Python 3.11, Hub isolation, Chromium & medical tools
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE}
 
+ARG NPM_REGISTRY
+ARG PIP_INDEX_URL
 ARG QWENPAW_MANAGED_RUNTIME_BOUNDARY_VERSION
-LABEL io.qwenpaw.managed-runtime-boundary.version=\
-${QWENPAW_MANAGED_RUNTIME_BOUNDARY_VERSION}
+LABEL io.drclaw.version="2.3.0" \
+      io.qwenpaw.managed-runtime-boundary.version=${QWENPAW_MANAGED_RUNTIME_BOUNDARY_VERSION}
 
-# Fail the build when NODE_IMAGE does not match the repository runtime pin.
+# Verify Node runtime matches .nvmrc
 COPY .nvmrc /tmp/qwenpaw-node-version
 RUN expected_version="v$(tr -d '[:space:]' < /tmp/qwenpaw-node-version)" \
   && actual_version="$(node --version)" \
@@ -34,32 +41,38 @@ RUN expected_version="v$(tr -d '[:space:]' < /tmp/qwenpaw-node-version)" \
      fi \
   && rm /tmp/qwenpaw-node-version
 
-# ENV variables
 ENV NODE_ENV=production
 ENV WORKSPACE_DIR=/app
+ENV DRCLAW_WORKING_DIR=/app/working
+ENV DRCLAW_SECRET_DIR=/app/working.secret
+ENV DRCLAW_BACKUP_DIR=/app/working.backups
 ENV QWENPAW_WORKING_DIR=/app/working
 ENV QWENPAW_SECRET_DIR=/app/working.secret
 ENV QWENPAW_BACKUP_DIR=/app/working.backups
 
-# Channel filtering: use QWENPAW_DISABLED_CHANNELS (exclusion, recommended)
-# or QWENPAW_ENABLED_CHANNELS (whitelist). Override at runtime with -e.
-ARG QWENPAW_DISABLED_CHANNELS="imessage"
-ENV QWENPAW_DISABLED_CHANNELS=${QWENPAW_DISABLED_CHANNELS}
-ARG QWENPAW_ENABLED_CHANNELS=""
-ENV QWENPAW_ENABLED_CHANNELS=${QWENPAW_ENABLED_CHANNELS}
+ARG DRCLAW_DISABLED_CHANNELS="imessage"
+ENV DRCLAW_DISABLED_CHANNELS=${DRCLAW_DISABLED_CHANNELS}
+ENV QWENPAW_DISABLED_CHANNELS=${DRCLAW_DISABLED_CHANNELS}
+ARG DRCLAW_ENABLED_CHANNELS=""
+ENV DRCLAW_ENABLED_CHANNELS=${DRCLAW_ENABLED_CHANNELS}
+ENV QWENPAW_ENABLED_CHANNELS=${DRCLAW_ENABLED_CHANNELS}
 
 ARG DEBIAN_FRONTEND=noninteractive
 
+# Base runtime, desktop/browser XVFB, and bubblewrap for Hub multi-user isolation
 RUN apt-get update && apt-get install -y --fix-missing \
     ca-certificates \
-    curl  \
-    python3  \
+    curl \
+    bubblewrap \
+    python3 \
+    python3-dev \
     python3-venv \
-    build-essential  \
-    libssl-dev  \
-    git  \
-    supervisor  \
-    vim  \
+    build-essential \
+    libssl-dev \
+    libffi-dev \
+    git \
+    supervisor \
+    vim \
     gettext-base \
     xfce4 \
     xfce4-terminal \
@@ -71,7 +84,7 @@ RUN apt-get update && apt-get install -y --fix-missing \
   && rm -rf /var/lib/apt/lists/* \
   && apt-get clean
 
-
+# System Chromium for offline Playwright / Browser tools
 RUN apt-get update && apt-get install -y --fix-missing \
     chromium \
     chromium-sandbox \
@@ -92,28 +105,35 @@ RUN apt-get update && apt-get install -y --fix-missing \
   && rm -rf /var/lib/apt/lists/* \
   && apt-get clean
 
+# Medical document / PDF / Office / OCR / Audio-Video system toolchain
+RUN apt-get update && apt-get install -y --fix-missing \
+    libreoffice \
+    poppler-utils \
+    qpdf \
+    pdftk-java \
+    tesseract-ocr \
+    tesseract-ocr-chi-sim \
+    tesseract-ocr-chi-tra \
+    tesseract-ocr-eng \
+    pandoc \
+    imagemagick \
+    ffmpeg \
+  && rm -rf /var/lib/apt/lists/* \
+  && apt-get clean
 
 RUN sed -i 's/^CHROMIUM_FLAGS=""/CHROMIUM_FLAGS="--no-sandbox"/' /usr/bin/chromium
 
-# Playwright: use system Chromium (already installed above).
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
-# Avoid Playwright downloading its own browser when executable_path is used.
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-# Indicate running in container (used e.g. for Chromium --no-sandbox).
+ENV DRCLAW_RUNNING_IN_CONTAINER=1
 ENV QWENPAW_RUNNING_IN_CONTAINER=1
 
 WORKDIR ${WORKSPACE_DIR}
 
-# Keep Debian's Python for system services; use the desktop runtime for QwenPaw.
-COPY scripts/pack-tauri/stage_python_runtime.py /tmp/stage_python_runtime.py
-RUN python3 /tmp/stage_python_runtime.py \
-    --dest /opt/qwenpaw-python --python-version 3.11 \
-  && /opt/qwenpaw-python/python/bin/python3 -m pip install --upgrade "pip>=26.2.2" \
-  && /opt/qwenpaw-python/python/bin/python3 -m pip install --upgrade "certifi>=2026.10.19" \
-  && /opt/qwenpaw-python/python/bin/python3 -m venv /app/venv \
-  && /app/venv/bin/python -m pip install --upgrade "pip>=26.2.2" \
-  && /app/venv/bin/python -m pip install --upgrade "certifi>=2026.10.19" \
-  && rm /tmp/stage_python_runtime.py
+# Verify Debian's Python satisfies >=3.11,<3.14 and create /app/venv
+COPY --from=uv-src /uv /bin/uv
+RUN python3 -c 'import sys; assert (3, 11) <= sys.version_info[:2] < (3, 14), sys.version' \
+  && python3 -m venv /app/venv
 ENV PATH="/app/venv/bin:$PATH"
 
 COPY pyproject.toml setup.py MANIFEST.in README.md ./
@@ -122,37 +142,34 @@ COPY plugins/channel ./plugins/channel
 COPY src ./src
 COPY plugins/hub ./plugins/hub
 COPY packages/qwenpawmail-mcp/src/qwenpawmail_mcp ./packages/qwenpawmail-mcp/src/qwenpawmail_mcp
-COPY website/public/docs/ ./src/qwenpaw/docs/
-# Inject console dist from build stage (repo does not commit dist).
+COPY docs/ ./src/qwenpaw/docs/
 COPY --from=console-builder /app/console/dist/ ./src/qwenpaw/console/
-# Speed up Python package installation with uv.
-COPY --from=uv-src /uv /bin/uv
-# Validate the binary, including when UV_IMAGE points at an internal mirror.
-RUN python -c 'import re, subprocess, sys; \
-    output = subprocess.check_output(["/bin/uv", "--version"], text=True); \
-    match = re.match(r"uv (\d+)\.(\d+)\.(\d+)(?:\s|$)", output); \
-    sys.exit(0 if match and tuple(map(int, match.groups())) >= (0, 13, 4) \
-    else "uv >= 0.13.4 is required")'
-# Pin setuptools <82: lark-oapi still calls pkg_resources.declare_namespace
-# at import time. A *fresh* install of setuptools >= 82 removes pkg_resources
-# wholesale, so lark-oapi's except-ImportError fallback (pkgutil.extend_path)
-# kicks in and the import works. The proven failure mode is an *in-place*
-# upgrade of a legacy setuptools (seen on the macOS CI runners, and possible
-# in any environment upgrading an existing install): it can leave a
-# half-removed pkg_resources (module present, declare_namespace gone), which
-# raises an AttributeError the fallback does not catch — crashing the Feishu
-# channel. The pin keeps every environment in the known-good state.
-RUN uv pip install --python /app/venv/bin/python --no-cache-dir "setuptools<82" wheel -r scripts/pack/channel-contract-requirements.txt \
+
+# Validate channel contracts, build wheel, and pre-install ALL [channels,hub] + medical + OpenIM deps
+RUN UV_INDEX_URL="${PIP_INDEX_URL}" uv pip install --python /app/venv/bin/python --no-cache-dir \
+      "pip>=24.0" "certifi>=2026.10.19" "setuptools<82" wheel -r scripts/pack/channel-contract-requirements.txt \
     && python scripts/pack/validate_channel_contracts.py \
-    && python -c 'import setuptools.build_meta as b; b.build_wheel("/tmp/qwenpaw-wheel")' \
-    && set -- /tmp/qwenpaw-wheel/*.whl \
-    && uv pip install --python /app/venv/bin/python --no-cache-dir "$1[channels]" \
-    && rm -rf ./build /tmp/qwenpaw-wheel
+    && python -c 'import setuptools.build_meta as b; b.build_wheel("/tmp/drclaw-wheel")' \
+    && set -- /tmp/drclaw-wheel/*.whl \
+    && UV_INDEX_URL="${PIP_INDEX_URL}" uv pip install --python /app/venv/bin/python --no-cache-dir "$1[channels,hub]" \
+    && rm -rf ./build /tmp/drclaw-wheel
 
+# Install global npm packages used by document generation skills
+RUN npm config set registry "${NPM_REGISTRY}" \
+    && npm install -g pptxgenjs docx react-icons react react-dom sharp \
+    && npm cache clean --force
 
-# QwenPaw app port (default 8088). Override at runtime with -e QWENPAW_PORT=3000.
+# Lock runtime defaults for pure offline multi-user operation
+ENV DRCLAW_OFFLINE_MODE=true
+ENV DRCLAW_CHANNEL_PRESET=channels-full
+ENV QWENPAW_CHANNEL_PRESET=channels-full
+ENV DRCLAW_RUNTIME_MODE=hub
+ENV DRCLAW_PORT=8088
 ENV QWENPAW_PORT=8088
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV UV_OFFLINE=1
 
+COPY deploy/hub.yaml /etc/drclaw/hub.yaml
 COPY deploy/config/supervisord.conf.template /etc/supervisor/conf.d/supervisord.conf.template
 COPY --chmod=755 deploy/entrypoint.sh /entrypoint.sh
 
