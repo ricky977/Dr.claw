@@ -29,7 +29,8 @@ export const ProviderIcon: React.FC<ProviderIconProps> = ({
   loading = "eager",
 }) => {
   const rawUrl = providerIcon(providerId);
-  const imageUrl = rawUrl === DEFAULT_FALLBACK_URL ? undefined : rawUrl;
+  const imageUrl =
+    !rawUrl || rawUrl === DEFAULT_FALLBACK_URL ? undefined : rawUrl;
   const [imageFailed, setImageFailed] = useState(false);
 
   const borderRadius = size * 0.25;

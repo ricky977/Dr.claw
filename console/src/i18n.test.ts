@@ -40,7 +40,7 @@ describe("i18n initial language (#1604)", () => {
     expect(i18n.t("common.loading")).toBe("加载中...");
   });
 
-  it("falls back to navigator.language when nothing is persisted", async () => {
+  it("defaults to zh in Dr.Claw when nothing is persisted in localStorage", async () => {
     const spy = vi.spyOn(navigator, "language", "get").mockReturnValue("ja-JP");
 
     const i18n = await freshI18n();
@@ -48,10 +48,8 @@ describe("i18n initial language (#1604)", () => {
       await new Promise((resolve) => i18n.on("initialized", resolve));
     }
 
-    // ja-JP resolves into the Japanese bundle (nonExplicitSupportedLngs)
-    expect(i18n.language).toBe("ja-JP");
-    expect(i18n.language.startsWith("ja")).toBe(true);
-    expect(i18n.t("common.loading")).toBe("読み込み中...");
+    expect(i18n.language).toBe("zh");
+    expect(i18n.t("common.loading")).toBe("加载中...");
     spy.mockRestore();
   });
 
@@ -118,7 +116,7 @@ describe("i18n initial language (#1604)", () => {
     );
   });
 
-  it("defaults to en when neither localStorage nor navigator gives a language", async () => {
+  it("defaults to zh when neither localStorage nor navigator gives a supported language", async () => {
     const spy = vi.spyOn(navigator, "language", "get").mockReturnValue("xx-XX");
 
     const i18n = await freshI18n();
@@ -126,7 +124,7 @@ describe("i18n initial language (#1604)", () => {
       await new Promise((resolve) => i18n.on("initialized", resolve));
     }
 
-    expect(i18n.language).toBe("en");
+    expect(i18n.language).toBe("zh");
     spy.mockRestore();
   });
 });

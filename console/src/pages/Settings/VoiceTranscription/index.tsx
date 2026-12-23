@@ -26,6 +26,8 @@ function VoiceTranscriptionPage() {
     setProviderType,
     selectedProviderId,
     setSelectedProviderId,
+    transcriptionModel,
+    setTranscriptionModel,
     localWhisperStatus,
     availableProviders,
     showProviderSection,
@@ -131,6 +133,11 @@ function VoiceTranscriptionPage() {
                   selectedProviderId={selectedProviderId}
                   onProviderChange={(value) => {
                     setSelectedProviderId(value);
+                    schedule();
+                  }}
+                  transcriptionModel={transcriptionModel}
+                  onTranscriptionModelChange={(value) => {
+                    setTranscriptionModel(value);
                     schedule();
                   }}
                 />

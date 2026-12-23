@@ -37,14 +37,12 @@ import {
   Mic as SparkMicLine,
   Boxes as SparkModePlazaLine,
   Cog as RuntimeEngine,
-  LayoutGrid as SparkMyApplicationLine,
   Save as SparkSaveLine,
   Scan as SparkScanLine,
   ShieldCheck as SparkSecurityLine,
   Sparkles as SparkSkillPoolLine,
   Wrench as SparkToolLine,
   MessagesSquare as SparkSessionsLine,
-  Users as CommunityIcon,
   AudioLines as SparkVoiceChat01Line,
   Wifi as SparkWifiLine,
 } from "lucide-react";
@@ -67,14 +65,6 @@ export const BUILTIN_MENU: MenuItem[] = [
     order: 10,
   },
 
-  {
-    id: "core.marketplace",
-    location: "primary.agentScoped",
-    label: navLabel("nav.marketplace", "Extension"),
-    icon: SparkMyApplicationLine,
-    route: "core.marketplace",
-    order: 15,
-  },
   {
     id: "core.import",
     location: "primary.agentScoped",
@@ -262,15 +252,6 @@ export const BUILTIN_MENU: MenuItem[] = [
     icon: SparkDateLine,
     route: "core.offload-policy",
     order: 55,
-  },
-  {
-    id: "core.community",
-    location: "primary.settings",
-    parentId: "core.settings-group",
-    label: navLabel("community.title", "Community"),
-    icon: CommunityIcon,
-    route: "core.community",
-    order: 45,
   },
   {
     id: "core.security",

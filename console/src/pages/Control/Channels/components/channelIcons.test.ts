@@ -5,20 +5,11 @@ import {
   CHANNEL_DEFAULT_ICON_URL,
 } from "./channelIcons";
 
-describe("getChannelIconUrl", () => {
-  it("returns specific CDN URL for known channel 'dingtalk'", () => {
-    const url = getChannelIconUrl("dingtalk");
-    expect(url).toMatch(/^https:\/\/gw\.alicdn\.com/);
-    expect(url).toBe(
-      "https://gw.alicdn.com/imgextra/i4/O1CN01g1u9vB1KdEreWzDdv_!!6000000001186-2-tps-400-400.png",
-    );
-  });
-
-  it("returns specific CDN URL for known channel 'discord'", () => {
-    const url = getChannelIconUrl("discord");
-    expect(url).toBe(
-      "https://gw.alicdn.com/imgextra/i4/O1CN01BQFnBu21PWTtKbPmU_!!6000000006977-2-tps-400-400.png",
-    );
+describe("getChannelIconUrl (Dr.Claw offline mode)", () => {
+  it("returns empty string for known channels so ChannelIcon uses local letter avatars", () => {
+    expect(getChannelIconUrl("dingtalk")).toBe("");
+    expect(getChannelIconUrl("discord")).toBe("");
+    expect(getChannelIconUrl("openim")).toBe("");
   });
 
   it("returns CHANNEL_DEFAULT_ICON_URL for unknown channel", () => {
@@ -26,16 +17,15 @@ describe("getChannelIconUrl", () => {
     expect(url).toBe(CHANNEL_DEFAULT_ICON_URL);
   });
 
-  it("CHANNEL_DEFAULT_ICON_URL is a non-empty string starting with 'https://'", () => {
-    expect(CHANNEL_DEFAULT_ICON_URL).toBeTruthy();
-    expect(typeof CHANNEL_DEFAULT_ICON_URL).toBe("string");
-    expect(CHANNEL_DEFAULT_ICON_URL).toMatch(/^https:\/\//);
+  it("CHANNEL_DEFAULT_ICON_URL is empty string in offline mode", () => {
+    expect(CHANNEL_DEFAULT_ICON_URL).toBe("");
   });
 });
 
 describe("getChannelLetterColor", () => {
-  it("returns predefined color '#FF7F16' for known channel 'console'", () => {
-    expect(getChannelLetterColor("console")).toBe("#FF7F16");
+  it("returns predefined Dr.Claw primary color '#2657C9' for 'console' and '#1C64F2' for 'openim'", () => {
+    expect(getChannelLetterColor("console")).toBe("#2657C9");
+    expect(getChannelLetterColor("openim")).toBe("#1C64F2");
   });
 
   it("returns predefined color '#5865F2' for known channel 'discord'", () => {

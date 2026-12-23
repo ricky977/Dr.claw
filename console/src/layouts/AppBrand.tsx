@@ -26,9 +26,6 @@ import { openExternalLink } from "../utils/openExternalLink";
 import {
   compareVersions,
   getReleaseNotesUrl,
-  isStableVersion,
-  ONE_HOUR_MS,
-  PYPI_URL,
   UPDATE_MD,
 } from "./constants";
 import styles from "./index.module.less";
@@ -76,7 +73,7 @@ export default function AppBrand({
   const onDesktop = isDesktopApp();
   const [loadedVersion, setLoadedVersion] = useState("");
   const version = versionProp ?? loadedVersion;
-  const [latestVersion, setLatestVersion] = useState("");
+  const latestVersion = "";
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [updateMarkdown, setUpdateMarkdown] = useState("");
   const logoClicksRef = useRef<number[]>([]);
@@ -88,52 +85,6 @@ export default function AppBrand({
       .then((response) => setLoadedVersion(response?.version ?? ""))
       .catch(() => {});
   }, [versionProp]);
-
-  useEffect(() => {
-    if (onDesktop) return;
-
-    fetch(PYPI_URL)
-      .then((response) => response.json())
-      .then((data) => {
-        const releases = data?.releases ?? {};
-        const versionsWithTime = Object.entries(releases)
-          .filter(([candidate]) => isStableVersion(candidate))
-          .map(([candidate, files]) => {
-            const fileList = files as Array<{
-              upload_time_iso_8601?: string;
-            }>;
-            const latestUpload = fileList
-              .map((file) => file.upload_time_iso_8601)
-              .filter(Boolean)
-              .sort()
-              .pop();
-            return {
-              version: candidate,
-              uploadTime: latestUpload || "",
-            };
-          });
-
-        versionsWithTime.sort((left, right) => {
-          const timeDiff =
-            new Date(right.uploadTime).getTime() -
-            new Date(left.uploadTime).getTime();
-          return timeDiff !== 0
-            ? timeDiff
-            : compareVersions(right.version, left.version);
-        });
-
-        const latest =
-          versionsWithTime[0]?.version ?? data?.info?.version ?? "";
-        const releaseTime = versionsWithTime.find(
-          (item) => item.version === latest,
-        )?.uploadTime;
-        const isOldEnough =
-          !!releaseTime &&
-          new Date(releaseTime) <= new Date(Date.now() - ONE_HOUR_MS);
-        setLatestVersion(isOldEnough ? latest : "");
-      })
-      .catch(() => {});
-  }, [onDesktop]);
 
   const hasUpdate = onDesktop
     ? desktop.hasUpdate
@@ -182,24 +133,7 @@ export default function AppBrand({
       return;
     }
 
-    const faqLanguage = language === "zh" ? "zh" : "en";
-    fetch(`https://qwenpaw.agentscope.io/docs/faq.${faqLanguage}.md`, {
-      cache: "no-cache",
-    })
-      .then((response) => (response.ok ? response.text() : Promise.reject()))
-      .then((text) => {
-        const zhPattern = /###\s*QwenPaw如何更新[\s\S]*?(?=\n###|$)/;
-        const enPattern = /###\s*How to update QwenPaw[\s\S]*?(?=\n###|$)/;
-        const match = text.match(faqLanguage === "zh" ? zhPattern : enPattern);
-        setUpdateMarkdown(
-          match && language !== "ru"
-            ? match[0].trim()
-            : UPDATE_MD[language] ?? UPDATE_MD.en,
-        );
-      })
-      .catch(() => {
-        setUpdateMarkdown(UPDATE_MD[language] ?? UPDATE_MD.en);
-      });
+    setUpdateMarkdown(UPDATE_MD[language] ?? UPDATE_MD.en);
   };
 
   const handleLogoClick = () => {
@@ -226,7 +160,7 @@ export default function AppBrand({
       {version && (
         <Badge
           dot={hasUpdate && !isReady && !isBackgroundActive}
-          color="rgba(255, 157, 77, 1)"
+          color="#2657C9"
           offset={[3, 1]}
         >
           <span
@@ -299,7 +233,7 @@ export default function AppBrand({
               src={`${import.meta.env.BASE_URL}${
                 isDark ? "logo-dark.svg" : "logo-light.svg"
               }`}
-              alt="QwenPaw"
+              alt="Dr.Claw"
               className={styles.logoImg}
             />
           </Slot>

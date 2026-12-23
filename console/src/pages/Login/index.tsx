@@ -4,8 +4,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useAppMessage } from "../../hooks/useAppMessage";
 import {
-  Github,
-  Globe2,
   Languages,
   LockKeyhole,
   ShieldAlert,
@@ -194,7 +192,7 @@ export default function LoginPage() {
             src={`${import.meta.env.BASE_URL}${
               isDark ? "logo-dark.svg" : "logo-light.svg"
             }`}
-            alt="QwenPaw"
+            alt="Dr.Claw"
             style={{ height: 48, marginBottom: 12 }}
           />
           <h2 className={styles.loginTitle}>
@@ -310,24 +308,6 @@ export default function LoginPage() {
         )}
         {isHub && (
           <nav className={styles.hubLinks} aria-label={t("login.hubLinks")}>
-            <a
-              href="https://github.com/agentscope-ai/QwenPaw"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github size={14} strokeWidth={1.8} aria-hidden="true" />
-              GitHub
-            </a>
-            <span aria-hidden="true" />
-            <a
-              href="https://qwenpaw.agentscope.io/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Globe2 size={14} strokeWidth={1.8} aria-hidden="true" />
-              {t("login.officialWebsite")}
-            </a>
-            <span aria-hidden="true" />
             <button
               type="button"
               aria-label={t("login.switchLanguage")}

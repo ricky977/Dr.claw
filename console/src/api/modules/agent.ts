@@ -115,6 +115,15 @@ export const agentApi = {
       body: JSON.stringify({ provider_id }),
     }),
 
+  getTranscriptionModel: () =>
+    request<{ transcription_model: string }>("/workspace/transcription-model"),
+
+  updateTranscriptionModel: (transcription_model: string) =>
+    request<{ transcription_model: string }>("/workspace/transcription-model", {
+      method: "PUT",
+      body: JSON.stringify({ transcription_model }),
+    }),
+
   getTranscriptionProviderType: () =>
     request<{ transcription_provider_type: string }>(
       "/workspace/transcription-provider-type",
