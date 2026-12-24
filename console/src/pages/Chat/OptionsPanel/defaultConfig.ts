@@ -4,12 +4,12 @@ const defaultConfig = {
   theme: {
     // The upstream chat theme generator parses this value as a HEX color.
     // Runtime theme colors are normalized before they are passed to it.
-    colorPrimary: "#FF7F16",
+    colorPrimary: "#2657C9",
     darkMode: false,
     prefix: "qwenpaw",
     leftHeader: {
       logo: "",
-      title: "Work with QwenPaw",
+      title: "Work with Dr.Claw",
     },
     bubbleList: {
       userMessageAnchors: {
@@ -27,7 +27,7 @@ const defaultConfig = {
     greeting: "Hello, how can I help you today?",
     description:
       "I am a helpful assistant that can help you with your questions.",
-    avatar: `${import.meta.env.BASE_URL}online.svg`,
+    avatar: `${import.meta.env.BASE_URL}avatar.png`,
     prompts: [
       {
         value: "Let's start a new journey!",

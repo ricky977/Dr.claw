@@ -185,7 +185,7 @@ export function ACPDrawer({
           <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} />
         </Form.Item>
 
-        <div className={styles.formTopActions}>
+        <div className={styles.formTopActions} style={{ display: "none" }}>
           <Button
             type="text"
             size="small"

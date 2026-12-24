@@ -63,16 +63,11 @@ describe("SidebarSettingsPanel", () => {
     );
 
     expect(screen.getByText("v2.2.0b3")).toBeVisible();
+    expect(screen.getByText("关于 Dr.Claw")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(onClose).toHaveBeenCalledOnce();
     expect(onOpenSettings).toHaveBeenCalledOnce();
-
-    await userEvent.click(
-      screen.getByRole("button", { name: /About QwenPaw/ }),
-    );
-    expect(mocks.openExternalLink).toHaveBeenCalledWith(
-      "https://qwenpaw.agentscope.io/",
-    );
+    expect(mocks.openExternalLink).not.toHaveBeenCalled();
   });
 
   it("uses cascading appearance controls without dropdowns", async () => {
@@ -205,20 +200,27 @@ describe("SidebarSettingsPanel", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("shows the compact documentation links", () => {
+  it("omits external documentation links in air-gapped offline mode", () => {
     renderWithProviders(
       <ThemeProvider>
         <SidebarSettingsPanel
-          version="2.2.0b3"
+          version="2.3.0"
           onOpenDesktopMode={vi.fn()}
           onOpenSettings={vi.fn()}
         />
       </ThemeProvider>,
     );
 
-    expect(screen.getByRole("button", { name: "Tutorial" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Changelog" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "FAQ" })).toBeVisible();
+    expect(screen.getByText("v2.3.0")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Tutorial" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Changelog" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "FAQ" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Feature demos" }),
     ).not.toBeInTheDocument();

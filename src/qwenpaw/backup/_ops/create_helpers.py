@@ -72,7 +72,7 @@ def add_agent_workspaces(  # pylint: disable=too-many-branches
             file_count = 0
             skipped = 0
             with tempfile.TemporaryDirectory(
-                prefix=f"qwenpaw-history-{aid}-",
+                prefix=f"drclaw-history-{aid}-",
             ) as snapshot_dir:
                 staging = Path(snapshot_dir)
                 entries = [

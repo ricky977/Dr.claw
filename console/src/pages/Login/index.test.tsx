@@ -4,15 +4,14 @@ import { authApi } from "../../api/modules/auth";
 import LoginPage from ".";
 
 const navigate = vi.fn();
-const changeLanguage = vi.fn();
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
     i18n: {
-      language: "en",
-      resolvedLanguage: "en",
-      changeLanguage,
+      language: "zh",
+      resolvedLanguage: "zh",
+      changeLanguage: vi.fn(),
     },
   }),
 }));
@@ -44,13 +43,13 @@ vi.mock("../../hooks/useAppMessage", () => ({
   }),
 }));
 
-describe("LoginPage", () => {
+describe("LoginPage (Dr.Claw 2.0 medical split-screen)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
   });
 
-  it("resumes login after accepting terms in Hub mode", async () => {
+  it("renders Dr.Claw medical split-screen login and logs in directly", async () => {
     vi.mocked(authApi.getStatus).mockResolvedValue({
       enabled: true,
       has_users: true,
@@ -58,87 +57,68 @@ describe("LoginPage", () => {
     });
     vi.mocked(authApi.login).mockResolvedValue({
       token: "hub-token",
-      username: "ray",
+      username: "dr_chief",
     });
 
     render(<LoginPage />);
 
-    expect(
-      await screen.findByText("login.hubDisclaimerTitle"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("login.hubDisclaimerPoint1")).toBeInTheDocument();
-    expect(screen.getByText("login.hubDisclaimerPoint2")).toBeInTheDocument();
-    expect(screen.getByText("login.hubDisclaimerPoint3")).toBeInTheDocument();
-    const languageSwitcher = screen.getByRole("button", {
-      name: "login.switchLanguage",
-    });
-    expect(languageSwitcher).toHaveTextContent("简体中文");
-    fireEvent.click(languageSwitcher);
-    expect(changeLanguage).toHaveBeenCalledWith("zh");
-    expect(localStorage.getItem("language")).toBe("zh");
-    const disclaimer = screen.getByText("login.hubDisclaimerTitle")
-      .parentElement?.parentElement;
-    expect(disclaimer?.querySelector("a")).toBeNull();
-    expect(
-      screen.getByRole("navigation", { name: "login.hubLinks" }),
-    ).toContainElement(screen.getByRole("link", { name: /GitHub/ }));
-    const submit = screen.getByRole("button", { name: "login.submit" });
-    expect(submit).toBeEnabled();
+    expect(document.title).toBe("Dr.Claw Console");
+    expect(screen.getByLabelText("Dr.Claw")).toBeInTheDocument();
+    expect(screen.getByText("赋能每一位医生")).toBeInTheDocument();
 
     fireEvent.change(screen.getByPlaceholderText("login.usernamePlaceholder"), {
-      target: { value: "ray" },
+      target: { value: "dr_chief" },
     });
     fireEvent.change(screen.getByPlaceholderText("login.passwordPlaceholder"), {
-      target: { value: "password" },
+      target: { value: "password123" },
     });
-    fireEvent.click(submit);
-
-    expect(authApi.login).not.toHaveBeenCalled();
-    const agree = await screen.findByRole("button", {
-      name: "login.hubTermsAgree",
-    });
-    expect(agree).toBeDisabled();
-    const terms = screen.getByText("login.hubTermsLead").parentElement;
-    expect(terms).not.toBeNull();
-    Object.defineProperties(terms, {
-      scrollHeight: { configurable: true, value: 1000 },
-      clientHeight: { configurable: true, value: 400 },
-      scrollTop: { configurable: true, value: 600 },
-    });
-    fireEvent.scroll(terms!);
-
-    expect(agree).toBeEnabled();
-    fireEvent.click(agree);
+    fireEvent.click(screen.getByRole("button", { name: "登 录" }));
 
     await waitFor(() =>
-      expect(authApi.login).toHaveBeenCalledWith("ray", "password"),
+      expect(authApi.login).toHaveBeenCalledWith("dr_chief", "password123"),
     );
-    expect(
-      screen.getByRole("checkbox", {
-        name: "login.hubDisclaimerAccept",
-      }),
-    ).toBeChecked();
-    expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
-      "href",
-      "https://github.com/agentscope-ai/QwenPaw",
-    );
+    expect(localStorage.getItem("drclaw_auth_token")).toBe("hub-token");
+    expect(navigate).toHaveBeenCalledWith("/chat", { replace: true });
   });
 
-  it("does not change the standard app login", async () => {
+  it("supports Hub invite-code registration flow", async () => {
     vi.mocked(authApi.getStatus).mockResolvedValue({
       enabled: true,
       has_users: true,
+      mode: "hub",
+      registration_enabled: true,
+      registration_mode: "invite",
+    });
+    vi.mocked(authApi.register).mockResolvedValue({
+      token: "new-doc-token",
+      username: "dr_zhang",
     });
 
     render(<LoginPage />);
 
-    await waitFor(() => expect(authApi.getStatus).toHaveBeenCalledOnce());
-    expect(
-      screen.queryByText("login.hubDisclaimerTitle"),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "login.switchLanguage" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "login.submit" })).toBeEnabled();
+    const toggleBtn = await screen.findByRole("button", {
+      name: "login.createAccount",
+    });
+    fireEvent.click(toggleBtn);
+
+    fireEvent.change(screen.getByPlaceholderText("login.usernamePlaceholder"), {
+      target: { value: "dr_zhang" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("login.passwordPlaceholder"), {
+      target: { value: "docpass123" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("login.invitationCode"), {
+      target: { value: "INV-2026" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "login.register" }));
+
+    await waitFor(() =>
+      expect(authApi.register).toHaveBeenCalledWith(
+        "dr_zhang",
+        "docpass123",
+        "INV-2026",
+      ),
+    );
+    expect(localStorage.getItem("drclaw_auth_token")).toBe("new-doc-token");
   });
 });

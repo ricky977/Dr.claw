@@ -44,6 +44,7 @@ import {
 } from "@/pages/Settings/PluginManager/dependencyUpgrade";
 
 const CHANNELS_WITH_ACCESS_CONTROL: ChannelKey[] = [
+  "openim",
   "telegram",
   "dingtalk",
   "discord",
@@ -61,55 +62,9 @@ const CHANNELS_WITH_ACCESS_CONTROL: ChannelKey[] = [
   "slack",
 ];
 
-// Doc EN URLs per channel (anchors on https://qwenpaw.agentscope.io/docs/channels)
-const CHANNEL_DOC_EN_URLS: Partial<Record<ChannelKey, string>> = {
-  dingtalk:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=en#DingTalk-recommended",
-  feishu: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Feishu-Lark",
-  imessage:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=en#iMessage-macOS-only",
-  discord: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Discord",
-  qq: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#QQ",
-  telegram: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Telegram",
-  mqtt: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#MQTT",
-  mattermost: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Mattermost",
-  matrix: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Matrix",
-  sip: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#SIP",
-  wecom:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=en#WeCom-WeChat-Work",
-  wechat:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=en#WeChat-Personal-iLink",
-  xiaoyi:
-    "https://developer.huawei.com/consumer/cn/doc/service/openclaw-0000002518410344",
-  yuanbao: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Yuanbao",
-  onebot:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=en#OneBot-v11-NapCat--QQ-full-protocol",
-  slack: "https://qwenpaw.agentscope.io/docs/channels/?lang=en#Slack",
-};
-
-// Doc ZH URLs per channel (anchors on https://qwenpaw.agentscope.io/docs/channels)
-const CHANNEL_DOC_ZH_URLS: Partial<Record<ChannelKey, string>> = {
-  dingtalk: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#钉钉推荐",
-  feishu: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#飞书",
-  imessage:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#iMessage仅-macOS",
-  discord: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#Discord",
-  qq: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#QQ",
-  telegram: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#Telegram",
-  mqtt: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#MQTT",
-  mattermost: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#Mattermost",
-  matrix: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#Matrix",
-  sip: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#SIP",
-  wecom: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#企业微信",
-  wechat: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#微信个人iLink",
-  xiaoyi:
-    "https://developer.huawei.com/consumer/cn/doc/service/openclaw-0000002518410344",
-  yuanbao:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#腾讯元宝Yuanbao",
-  onebot:
-    "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#OneBot-v11NapCat--QQ-完整协议",
-  slack: "https://qwenpaw.agentscope.io/docs/channels/?lang=zh#Slack",
-};
+// 私有化离线环境默认不展示上游公网文档外链
+const CHANNEL_DOC_EN_URLS: Partial<Record<ChannelKey, string>> = {};
+const CHANNEL_DOC_ZH_URLS: Partial<Record<ChannelKey, string>> = {};
 
 const TWILIO_CONSOLE_URL = "https://console.twilio.com";
 
@@ -1698,6 +1653,52 @@ export function ChannelDrawer({
                 />
               </Form.Item>
             )}
+            <Form.Item
+              name="share_session_in_group"
+              label={t("channels.shareSessionInGroup")}
+              valuePropName="checked"
+              tooltip={t("channels.shareSessionInGroupTooltip")}
+            >
+              <Switch />
+            </Form.Item>
+          </>
+        );
+
+      case "openim":
+        return (
+          <>
+            <ConfigProvider prefixCls="ant">
+              <Alert
+                type="info"
+                showIcon
+                message={t("channels.openimGuide")}
+                style={{ marginBottom: 16 }}
+              />
+            </ConfigProvider>
+            <Form.Item
+              name="api_url"
+              label="API URL"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="http://127.0.0.1:10002" />
+            </Form.Item>
+            <Form.Item
+              name="app_id"
+              label="App ID"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="cli_00000001720a5abb" />
+            </Form.Item>
+            <Form.Item
+              name="app_secret"
+              label="App Secret"
+              rules={[{ required: true }]}
+            >
+              <Input.Password placeholder="aBgAsaMLwy7yBveJUPnLheulHwuoBzWL" />
+            </Form.Item>
+            <Form.Item name="ws_url" label="WebSocket URL">
+              <Input placeholder="ws://127.0.0.1:10001" />
+            </Form.Item>
             <Form.Item
               name="share_session_in_group"
               label={t("channels.shareSessionInGroup")}

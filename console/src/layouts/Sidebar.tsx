@@ -1122,7 +1122,7 @@ export default function Sidebar({
               ) : (
                 <>
                   <span className={skin.avatar}>
-                    <img src={localAvatar ?? DEFAULT_AVATAR} alt="QwenPaw" />
+                    <img src={localAvatar ?? DEFAULT_AVATAR} alt="Dr.Claw" />
                   </span>
                   <span className={skin.identityText}>
                     <strong>
@@ -1130,7 +1130,7 @@ export default function Sidebar({
                     </strong>
                     <small>
                       {hubUsername
-                        ? "QwenPaw Hub"
+                        ? "Dr.Claw Hub"
                         : authEnabled
                         ? t("sidebar.consoleAccount")
                         : t("sidebar.localMode")}

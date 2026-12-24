@@ -206,7 +206,7 @@ const SETTINGS_GROUPS: SettingsGroupDefinition[] = [
         fallback: "Import",
         descriptionKey: "portabilityImport.description",
         descriptionFallback:
-          "Bring conversations and tool settings from other AI applications into QwenPaw.",
+          "Bring conversations and tool settings from other AI applications into Dr.Claw.",
         routeId: "core.import",
         Icon: Download,
       },
@@ -240,7 +240,7 @@ const SETTINGS_GROUPS: SettingsGroupDefinition[] = [
         labelKey: "nav.agents",
         fallback: "Agents",
         descriptionKey: "settingsCenter.descriptions.agents",
-        descriptionFallback: "QwenPaw, Codex and Qoder profiles",
+        descriptionFallback: "Dr.Claw, Codex and Qoder profiles",
         routeId: "core.agents",
         Icon: Bot,
       },
@@ -619,7 +619,7 @@ export default function SettingsCenter({
           reason: unavailable
             ? t(
                 "settingsCenter.searchUnsupportedBackend",
-                "Model routing is available for QwenPaw agents.",
+                "Model routing is available for Dr.Claw agents.",
               )
             : unavailableReason ?? target.hint,
         };

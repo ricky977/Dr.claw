@@ -1,5 +1,5 @@
 export const SOURCE_LABELS: Record<string, string> = {
-  qwenpaw: "QwenPaw",
+  qwenpaw: "Dr.Claw",
   clawhub: "ClawHub",
   modelscope: "ModelScope",
   aliyun: "Aliyun",

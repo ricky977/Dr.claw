@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -312,9 +311,9 @@ MEMORY_COMPACT_RATIO = EnvVarLoader.get_float(
 )
 
 # CORS configuration — comma-separated list of allowed origins for dev mode.
-# Example: QWENPAW_CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
-# When unset, CORS middleware is not applied.
-CORS_ORIGINS = EnvVarLoader.get_str("DRCLAW_CORS_ORIGINS", "*").strip()
+# Example: DRCLAW_CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
+# When unset, CORS middleware is not applied (same-origin Console & Hub default).
+CORS_ORIGINS = EnvVarLoader.get_str("DRCLAW_CORS_ORIGINS", "").strip()
 
 # Upload size limit (MB).  None = no limit.
 UPLOAD_MAX_SIZE_MB: int | None = (

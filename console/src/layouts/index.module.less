@@ -631,7 +631,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  background: #f9f8f4; // match sider background so scrolled content is hidden
+  background: var(--app-shell-bg, #f7f8fa); // match sider background so scrolled content is hidden
 }
 
 .sidebarUser {
@@ -758,10 +758,10 @@
   :global(.qwenpaw-popover-inner) {
     padding: 0 !important;
     overflow: hidden;
-    border: 1px solid rgba(26, 23, 22, 0.08);
+    border: 1px solid var(--app-border, #e5e8ef);
     border-radius: 12px;
-    background: #f9f8f4 !important;
-    box-shadow: 0 12px 32px rgba(26, 23, 22, 0.14);
+    background: var(--app-shell-bg, #f7f8fa) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
   }
 
   :global(.ant-popover-inner-content),
@@ -1222,7 +1222,7 @@
 }
 
 .updateModalBanner {
-  background: url("/public/qwenpawBack.png") no-repeat center top;
+  background: url("/drclawBack.png") no-repeat center top;
   background-size: contain;
   padding: 48px 28px 0px;
   display: flex;

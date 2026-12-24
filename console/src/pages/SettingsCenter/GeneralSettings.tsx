@@ -337,7 +337,7 @@ export default function GeneralSettings() {
             value={
               draftTheme.accent_bg ?? DEFAULT_THEME_PRESET.theme.accent_bg ?? ""
             }
-            placeholder="rgba(255, 127, 22, 0.1)"
+            placeholder="rgba(38, 87, 201, 0.1)"
             onChange={(event) =>
               updateDraftTheme({
                 accent_bg: event.target.value || undefined,

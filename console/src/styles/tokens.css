@@ -83,37 +83,37 @@
   --app-icon-default: calc(20px * var(--app-font-scale));
   --app-icon-box: max(34px, calc(34px * var(--app-font-scale)));
   --app-icon-button: max(32px, calc(32px * var(--app-font-scale)));
-  /* Surfaces */
-  --app-bg: #f9f8f4;
+  /* Surfaces (Dr.Claw 2.0 cool medical slate-white palette) */
+  --app-bg: #f7f8fa;
   --app-surface: #ffffff;
-  --app-surface-subtle: #faf9f7;
+  --app-surface-subtle: #f8fafc;
   --app-surface-raised: #ffffff;
   /* Inset strips such as table headers, which sit lower than the card. */
-  --app-surface-sunken: #f9f8f4;
+  --app-surface-sunken: #f7f8fa;
   /* Persistent application chrome: header, sidebar, and sticky sidebar areas. */
-  --app-shell-bg: #f9f8f4;
+  --app-shell-bg: #f7f8fa;
 
   /* Fills (hover / selected / inline chips) */
-  --app-fill-strong: rgba(0, 0, 0, 0.09);
-  --app-fill: rgba(0, 0, 0, 0.06);
-  --app-fill-subtle: rgba(0, 0, 0, 0.04);
-  --app-fill-faint: rgba(0, 0, 0, 0.02);
+  --app-fill-strong: rgba(15, 23, 42, 0.08);
+  --app-fill: rgba(15, 23, 42, 0.055);
+  --app-fill-subtle: rgba(15, 23, 42, 0.038);
+  --app-fill-faint: rgba(15, 23, 42, 0.02);
 
   /* Borders */
-  --app-border: #eae8e7;
-  --app-border-strong: #d8d4cf;
-  --app-border-hover: #d8d4cf;
-  --app-border-subtle: #f0eeeb;
+  --app-border: #e5e8ef;
+  --app-border-strong: #d4dce8;
+  --app-border-hover: #cbd5e1;
+  --app-border-subtle: #eef1f6;
 
   /* Text */
-  --app-text: rgba(20, 20, 19, 0.88);
-  --app-text-secondary: rgba(20, 20, 19, 0.58);
-  --app-text-tertiary: rgba(20, 20, 19, 0.45);
-  --app-text-quaternary: rgba(20, 20, 19, 0.25);
+  --app-text: rgba(15, 23, 42, 0.88);
+  --app-text-secondary: rgba(15, 23, 42, 0.6);
+  --app-text-tertiary: rgba(15, 23, 42, 0.45);
+  --app-text-quaternary: rgba(15, 23, 42, 0.26);
   --app-text-inverse: #ffffff;
-  --app-disabled-bg: rgba(20, 20, 19, 0.04);
-  --app-disabled-border: rgba(20, 20, 19, 0.12);
-  --app-disabled-text: rgba(20, 20, 19, 0.4);
+  --app-disabled-bg: rgba(15, 23, 42, 0.04);
+  --app-disabled-border: rgba(15, 23, 42, 0.12);
+  --app-disabled-text: rgba(15, 23, 42, 0.4);
   --app-disabled-opacity: 0.55;
 
   /* Built-in brand accent (Dr.Claw medical blue). */

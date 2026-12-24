@@ -66,22 +66,25 @@ describe("i18n initial language (#1604)", () => {
 
   it("retries a locale after its first load fails", async () => {
     const mod = await freshI18nModule();
+    const mockTranslation = {
+      common: { loading: "読み込み中..." },
+    } as unknown as Awaited<ReturnType<typeof mod.localeLoaders.ja>>;
     const loader = vi
-      .spyOn(mod.localeLoaders, "zh")
+      .spyOn(mod.localeLoaders, "ja")
       .mockRejectedValueOnce(new Error("network error"))
-      .mockResolvedValueOnce({ common: { loading: "加载中..." } });
+      .mockResolvedValueOnce(mockTranslation);
 
-    await expect(mod.loadLocale("zh")).rejects.toThrow("network error");
-    await expect(mod.loadLocale("zh")).resolves.toEqual({
-      common: { loading: "加载中..." },
+    await expect(mod.loadLocale("ja")).rejects.toThrow("network error");
+    await expect(mod.loadLocale("ja")).resolves.toEqual({
+      common: { loading: "読み込み中..." },
     });
     expect(loader).toHaveBeenCalledTimes(2);
   });
 
-  it("logs and falls back to English when a locale fails to load", async () => {
+  it("logs and falls back to zh when a lazy locale fails to load", async () => {
     const mod = await freshI18nModule();
     const error = new Error("network error");
-    vi.spyOn(mod.localeLoaders, "zh").mockRejectedValueOnce(error);
+    vi.spyOn(mod.localeLoaders, "ja").mockRejectedValueOnce(error);
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);
@@ -90,13 +93,13 @@ describe("i18n initial language (#1604)", () => {
     if (!i18n.isInitialized) {
       await new Promise((resolve) => i18n.on("initialized", resolve));
     }
-    await i18n.changeLanguage("zh");
+    await i18n.changeLanguage("ja");
 
     expect(consoleError).toHaveBeenCalledWith(
-      'Failed to load locale "zh", falling back:',
+      'Failed to load locale "ja", falling back:',
       error,
     );
-    expect(i18n.t("common.loading")).toBe("Loading...");
+    expect(i18n.t("common.loading")).toBe("加载中...");
   });
 
   it("uses the initialized instance for built-in menu labels", async () => {

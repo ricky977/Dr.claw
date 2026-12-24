@@ -26,6 +26,7 @@ from ..config.utils import get_config_path, read_last_api
 from ..constant import (
     CORS_ORIGINS,
     DOCS_ENABLED,
+    EnvVarLoader,
     LOG_LEVEL_ENV,
     PROJECT_NAME,
     WORKING_DIR,

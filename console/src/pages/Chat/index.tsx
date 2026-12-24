@@ -295,6 +295,7 @@ import {
   requiresQwenPawModel,
   supportsAgentAttachments,
 } from "../../utils/agentBackend";
+import { resolveChatAgentIdentity } from "./chatAgentIdentity";
 
 // ---------------------------------------------------------------------------
 // Background queue sender — keeps sending after ChatPage unmounts.
@@ -3798,15 +3799,27 @@ export default function ChatPage() {
       locale,
     );
     const extColorPrimary = extScalar[ChatScalar.themeColorPrimary]?.value;
+    const rawThemeAccent = isDark
+      ? previewTheme.dark?.accent ?? previewTheme.accent
+      : previewTheme.accent;
+    const normalizedAccent =
+      typeof rawThemeAccent === "string" &&
+      rawThemeAccent.trim().toLowerCase() === "#ff7f16"
+        ? undefined
+        : rawThemeAccent;
     const configuredColorPrimary = toChatThemeHex(
-      isDark
-        ? previewTheme.dark?.accent ?? previewTheme.accent
-        : previewTheme.accent,
-      defaultConfig.theme.colorPrimary ?? "#FF7F16",
+      normalizedAccent,
+      defaultConfig.theme.colorPrimary ?? "#2657C9",
     );
     const colorPrimary = toChatThemeHex(
       extColorPrimary,
       configuredColorPrimary,
+    );
+    const agentIdentity = resolveChatAgentIdentity(
+      selectedAgent,
+      agents,
+      t,
+      colorPrimary,
     );
     const extPlaceholder = resolveLocalized(
       extScalar[ChatScalar.senderPlaceholder]?.value,
@@ -4057,8 +4070,8 @@ export default function ChatPage() {
       },
       welcome: {
         ...i18nConfig.welcome,
-        nick: extNick ?? "Dr.Claw",
-        avatar: extAvatar ?? `${import.meta.env.BASE_URL}drclaw.png`,
+        nick: extNick ?? agentIdentity.nick,
+        avatar: extAvatar ?? agentIdentity.avatarSrc,
         ...(extGreeting !== undefined ? { greeting: extGreeting } : {}),
         ...(extDescription !== undefined
           ? { description: extDescription }
@@ -4555,6 +4568,7 @@ export default function ChatPage() {
     backendChatId,
     decisionModelConfigured,
     handleDecisionConfiguredChange,
+    agents,
     selectedAgent,
     selectedAgentBackend,
     backendCapabilities,

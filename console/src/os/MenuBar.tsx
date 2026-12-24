@@ -105,10 +105,10 @@ export default function MenuBar({ hidden = false }: { hidden?: boolean }) {
           <button
             type="button"
             className={styles.menubarBrand}
-            title={t("os.qwenpawMenu", "QwenPaw menu")}
-            aria-label={t("os.qwenpawMenu", "QwenPaw menu")}
+            title={t("os.qwenpawMenu", "Dr.Claw 菜单")}
+            aria-label={t("os.qwenpawMenu", "Dr.Claw 菜单")}
           >
-            <img src={`${import.meta.env.BASE_URL}qwenpaw.png`} alt="QwenPaw" />
+            <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="Dr.Claw" />
           </button>
         </Dropdown>
         <Tooltip

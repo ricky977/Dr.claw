@@ -8,15 +8,15 @@ export interface ThemePreset {
 
 export const THEME_PRESETS: readonly ThemePreset[] = [
   {
-    id: "qwenpaw",
-    name: "QwenPaw",
+    id: "drclaw",
+    name: "Dr.Claw",
     theme: {
-      accent: "#ff7f16",
-      accent_hover: "#e96f0b",
-      accent_bg: "rgba(255, 127, 22, 0.1)",
+      accent: "#2657c9",
+      accent_hover: "#3b6de0",
+      accent_bg: "rgba(38, 87, 201, 0.1)",
       dark: {
-        accent: "#ff9d4d",
-        accent_bg: "rgba(255, 157, 77, 0.16)",
+        accent: "#4f7df3",
+        accent_bg: "rgba(79, 125, 243, 0.16)",
         surface: "#1f1f1f",
       },
     },
@@ -120,7 +120,8 @@ export function applyThemePreset(
   theme: ThemeConfig,
   presetId: string,
 ): ThemeConfig {
-  const preset = THEME_PRESETS.find((item) => item.id === presetId);
+  const normalizedId = presetId === "qwenpaw" ? "drclaw" : presetId;
+  const preset = THEME_PRESETS.find((item) => item.id === normalizedId);
   if (!preset) return theme;
   return {
     ...theme,

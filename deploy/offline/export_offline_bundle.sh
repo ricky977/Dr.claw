@@ -19,12 +19,14 @@ cp -f "${REPO_ROOT}/deploy/hub.yaml" "${OUT_DIR}/hub.yaml"
 cp -f "${SCRIPT_DIR}/load_and_start.sh" "${OUT_DIR}/load_and_start.sh"
 cp -f "${SCRIPT_DIR}/rollback.sh" "${OUT_DIR}/rollback.sh"
 cp -f "${SCRIPT_DIR}/README_offline_deploy.md" "${OUT_DIR}/README_offline_deploy.md"
+cp -f "${REPO_ROOT}/docs/DRCLAW_2.3.0_DEPLOYMENT_MANUAL_zh.md" "${OUT_DIR}/DRCLAW_2.3.0_DEPLOYMENT_MANUAL_zh.md"
+cp -f "${REPO_ROOT}/docs/DRCLAW_2.3.0_CHANGELOG_zh.md" "${OUT_DIR}/DRCLAW_2.3.0_CHANGELOG_zh.md"
 chmod +x "${OUT_DIR}/load_and_start.sh" "${OUT_DIR}/rollback.sh"
 
 echo "==> [3/3] Generating SHA256SUMS ..."
 (
   cd "${OUT_DIR}"
-  sha256sum "${ARCHIVE_NAME}" docker-compose.yml hub.yaml load_and_start.sh rollback.sh > SHA256SUMS
+  sha256sum "${ARCHIVE_NAME}" docker-compose.yml hub.yaml load_and_start.sh rollback.sh README_offline_deploy.md DRCLAW_2.3.0_DEPLOYMENT_MANUAL_zh.md DRCLAW_2.3.0_CHANGELOG_zh.md > SHA256SUMS
 )
 
 echo "✓ Offline delivery bundle ready in: ${OUT_DIR}"

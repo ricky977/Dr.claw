@@ -94,11 +94,21 @@ _PUBLIC_PATHS: frozenset[str] = frozenset(
 _PUBLIC_PREFIXES: tuple[str, ...] = (
     "/assets/",
     "/logo.png",
+    "/logo-light.png",
+    "/logo-dark.png",
+    "/logo-light.svg",
+    "/logo-dark.svg",
+    "/login.png",
+    "/login-light.png",
+    "/login-dark.png",
+    "/avatar.png",
     "/qwenpaw-symbol.svg",
     "/drclaw.png",
     "/drclaw-dark.png",
     "/drclaw-symbol.svg",
+    "/drclawBack.png",
     "/favicon.ico",
+    "/favicon.svg",
     "/api/frontend_plugin/",
 )
 

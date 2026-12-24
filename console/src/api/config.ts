@@ -1,7 +1,8 @@
 declare const VITE_API_BASE_URL: string;
 declare const TOKEN: string;
 
-const AUTH_TOKEN_KEY = "qwenpaw_auth_token";
+const AUTH_TOKEN_KEY = "drclaw_auth_token";
+const LEGACY_AUTH_TOKEN_KEY = "qwenpaw_auth_token";
 let runtimeApiBaseUrl: string | null = null;
 
 /** Desktop clients receive their host address from the native supervisor. */
@@ -51,7 +52,9 @@ export function getApiUrl(path: string): string {
  * @returns API token string or empty string
  */
 export function getApiToken(): string {
-  const stored = localStorage.getItem(AUTH_TOKEN_KEY);
+  const stored =
+    localStorage.getItem(AUTH_TOKEN_KEY) ??
+    localStorage.getItem(LEGACY_AUTH_TOKEN_KEY);
   if (stored) return stored;
   return typeof TOKEN !== "undefined" ? TOKEN : "";
 }
@@ -62,6 +65,7 @@ export function getApiToken(): string {
 export function setAuthToken(token: string): void {
   if (getApiToken() !== token) clearBrowserSessions();
   localStorage.setItem(AUTH_TOKEN_KEY, token);
+  localStorage.setItem(LEGACY_AUTH_TOKEN_KEY, token);
   window.dispatchEvent(new Event("qwenpaw:auth-changed"));
 }
 
@@ -70,6 +74,7 @@ export function setAuthToken(token: string): void {
  */
 export function clearAuthToken(): void {
   localStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
   clearBrowserSessions();
   window.dispatchEvent(new Event("qwenpaw:auth-changed"));
 }

@@ -146,6 +146,7 @@ export function useChannels() {
   const builtinOrder = useMemo(
     () => [
       "console",
+      "openim",
       "dingtalk",
       "feishu",
       "imessage",

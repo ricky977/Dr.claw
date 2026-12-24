@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button, Drawer, Grid } from "antd";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
+  ArrowLeft,
   ChevronRight,
   House,
   LogOut,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
+import { addRouterBasename } from "../../../utils/navigationMode";
 import type { Section } from "../pageUtils";
 import styles from "./HubShell.module.less";
 
@@ -59,6 +61,18 @@ export default function HubShell(props: Props) {
       ? "hub.overview.systemHealthy"
       : "hub.overview.systemDegraded",
   );
+  const currentSectionLabel = navigation.find(
+    (n) => n.id === props.section,
+  )?.label;
+  useEffect(() => {
+    const hubTitle = t("hub.brand.title", "Dr.Claw Hub");
+    document.title = currentSectionLabel
+      ? `${currentSectionLabel} · ${hubTitle}`
+      : `${hubTitle} · Dr.Claw`;
+  }, [currentSectionLabel, t]);
+  const handleBackToConsole = () => {
+    window.location.assign(addRouterBasename(window.location.pathname, "/chat"));
+  };
   const sidebar = (
     <>
       <div className={styles.brand}>
@@ -67,15 +81,15 @@ export default function HubShell(props: Props) {
         </span>
         <div>
           <strong>
-            QwenPaw <b>Hub</b>
+            Dr.Claw <b>Hub</b>
           </strong>
           <small>{t("hub.brand.controlPlane")}</small>
         </div>
       </div>
       <div className={styles.workspace}>
-        <span className={styles.workspaceMark}>Q</span>
+        <span className={styles.workspaceMark}>D</span>
         <span>
-          QwenPaw<small>{t("hub.overview.localIsolation")}</small>
+          Dr.Claw<small>{t("hub.overview.localIsolation")}</small>
         </span>
       </div>
       <nav
@@ -110,14 +124,14 @@ export default function HubShell(props: Props) {
         <button
           className={styles.back}
           type="button"
-          onClick={() => window.location.assign("/")}
+          onClick={handleBackToConsole}
         >
           <House size={17} />
           {t("hub.actions.backToQwenPaw")}
         </button>
         <div className={styles.account}>
           <span className={styles.avatar}>
-            {(props.username || "Q").slice(0, 2).toUpperCase()}
+            {(props.username || "D").slice(0, 2).toUpperCase()}
           </span>
           <div>
             <strong>{props.username || t("common.loading")}</strong>
@@ -184,6 +198,12 @@ export default function HubShell(props: Props) {
             </strong>
           </div>
           <div className={styles.topbarActions}>
+            <Button
+              icon={<ArrowLeft size={16} />}
+              onClick={handleBackToConsole}
+            >
+              {t("hub.actions.backToQwenPaw")}
+            </Button>
             <span className={styles.health}>
               <i data-healthy={props.healthy} />
               {healthLabel}

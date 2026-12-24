@@ -86,3 +86,71 @@ def test_app_initializes_only_local_hub_runtime(monkeypatch, provisioner):
     result = CliRunner().invoke(app_module.app_cmd, [])
     assert result.exit_code == 0, result.output
     assert initialize.call_count == (1 if provisioner == "local" else 0)
+
+
+def test_local_initialization_migrates_legacy_custom_skills_before_pool_init(
+    tmp_path,
+    monkeypatch,
+):
+    import json
+    import qwenpaw.app.migration as migration_mod
+    import qwenpaw.constant as constant_mod
+    from qwenpaw.agents.skill_system.store import get_workspace_skills_dir
+
+    workspace = tmp_path / "workspaces" / "default"
+    workspace.mkdir(parents=True)
+    for folder in ("customized_skills", "active_skills"):
+        skill_dir = tmp_path / folder / "ward_round_note"
+        skill_dir.mkdir(parents=True)
+        (skill_dir / "SKILL.md").write_text(
+            "---\nname: ward_round_note\ndescription: 查房记录技能\n---\n内容\n",
+            encoding="utf-8",
+        )
+
+    config_path = tmp_path / "config.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "agents": {
+                    "active_agent": "default",
+                    "language": "zh",
+                    "profiles": {
+                        "default": {
+                            "id": "default",
+                            "workspace_dir": str(workspace),
+                        },
+                    },
+                },
+            },
+        ),
+        encoding="utf-8",
+    )
+    (workspace / "agent.json").write_text(
+        json.dumps(
+            {
+                "id": "default",
+                "name": "Dr.Claw",
+                "workspace_dir": str(workspace),
+            },
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(constant_mod, "WORKING_DIR", tmp_path)
+    monkeypatch.setattr(migration_mod, "WORKING_DIR", tmp_path)
+    monkeypatch.setattr(module, "WORKING_DIR", tmp_path)
+    monkeypatch.setattr(module, "get_config_path", lambda: config_path)
+    monkeypatch.setattr(
+        module,
+        "get_heartbeat_query_path",
+        lambda: tmp_path / "HEARTBEAT.md",
+    )
+
+    module.ensure_local_runtime_initialized()
+
+    migrated_skill = (
+        get_workspace_skills_dir(workspace) / "ward_round_note" / "SKILL.md"
+    )
+    assert migrated_skill.is_file()
+    manifest = json.loads((workspace / "skill.json").read_text(encoding="utf-8"))
+    assert manifest["skills"]["ward_round_note"]["enabled"] is True

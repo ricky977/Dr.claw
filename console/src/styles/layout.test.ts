@@ -88,9 +88,9 @@ describe("global link accessibility", () => {
       "--app-nav-selected-text: var(--app-accent-text);",
     );
 
-    const accent: Rgb = [255, 127, 22];
-    const accentHover: Rgb = [255, 157, 77];
-    const shell: Rgb = [249, 248, 244];
+    const accent: Rgb = [38, 87, 201];
+    const accentHover: Rgb = [59, 109, 224];
+    const shell: Rgb = [247, 248, 250];
     const black: Rgb = [0, 0, 0];
     const selectedText = mix(accent, black, 0.65);
     const selectedBackground = mix(accent, shell, 0.1);

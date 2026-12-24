@@ -11,12 +11,12 @@ const t = ((key: string) => key) as unknown as Parameters<
 
 describe("defaultConfig static shape", () => {
   it("carries the brand theme defaults", () => {
-    expect(defaultConfig.theme.colorPrimary).toBe("#FF7F16");
+    expect(defaultConfig.theme.colorPrimary).toBe("#2657C9");
     expect(defaultConfig.theme.darkMode).toBe(false);
     expect(defaultConfig.theme.prefix).toBe("qwenpaw");
     expect(defaultConfig.theme.leftHeader).toEqual({
       logo: "",
-      title: "Work with QwenPaw",
+      title: "Work with Dr.Claw",
     });
     expect(defaultConfig.theme.bubbleList.userMessageAnchors.variant).toBe(
       "navigator",
@@ -33,7 +33,7 @@ describe("defaultConfig static shape", () => {
   });
 
   it("carries the welcome defaults with two prompts and an api stub", () => {
-    expect(defaultConfig.welcome.avatar).toBe("/online.svg");
+    expect(defaultConfig.welcome.avatar).toBe("/avatar.png");
     expect(defaultConfig.welcome.prompts).toHaveLength(2);
     expect(defaultConfig.api).toEqual({ baseURL: "", token: "" });
   });
@@ -65,8 +65,8 @@ describe("getDefaultConfig", () => {
     ]);
     // Untouched defaults survive the spread.
     expect(cfg.sender).not.toHaveProperty("maxLength");
-    expect(cfg.theme.colorPrimary).toBe("#FF7F16");
-    expect(cfg.welcome.avatar).toBe("/online.svg");
+    expect(cfg.theme.colorPrimary).toBe("#2657C9");
+    expect(cfg.welcome.avatar).toBe("/avatar.png");
     expect(cfg.api).toEqual({ baseURL: "", token: "" });
   });
 

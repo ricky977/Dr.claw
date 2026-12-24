@@ -30,8 +30,8 @@ from ..config.utils import load_config, save_config
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_AGENT_NAME = "Default Agent"
-_DEFAULT_AGENT_DESCRIPTION = "Default QwenPaw agent"
+_DEFAULT_AGENT_NAME = "Dr.Claw"
+_DEFAULT_AGENT_DESCRIPTION = "Default Dr.Claw agent"
 
 # Workspace items to migrate: (name, is_directory)
 _WORKSPACE_ITEMS_TO_MIGRATE = [
@@ -124,8 +124,8 @@ def _do_migrate_legacy_workspace() -> bool:
     # Build default agent configuration from legacy settings
     default_agent_config = AgentProfileConfig(
         id="default",
-        name="Default Agent",
-        description="Default QwenPaw agent (migrated from legacy config)",
+        name=_DEFAULT_AGENT_NAME,
+        description="Default Dr.Claw agent (migrated from legacy config)",
         workspace_dir=str(default_workspace),
         channels=config.channels if hasattr(config, "channels") else None,
         mcp=config.mcp if hasattr(config, "mcp") else None,
@@ -641,6 +641,61 @@ def _ensure_workspace_json_files(
                 logger.debug("Created %s for %s", filename, label)
 
 
+def _migrate_legacy_default_agent_display_name(default_workspace: Path) -> None:
+    """Upgrade legacy placeholder display names (Default / Default Agent) to Dr.Claw."""
+    agent_config_path = default_workspace / "agent.json"
+    if not agent_config_path.is_file():
+        return
+    try:
+        with open(agent_config_path, encoding="utf-8") as f:
+            payload = json.load(f)
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning(
+            "Skip default agent name migration; cannot read %s: %s",
+            agent_config_path,
+            exc,
+        )
+        return
+    if not isinstance(payload, dict):
+        return
+
+    legacy_names = {"Default", "Default Agent", ""}
+    legacy_descriptions = {
+        "default agent",
+        "Default agent",
+        "Default QwenPaw agent",
+        "",
+    }
+    name = payload.get("name")
+    description = payload.get("description")
+    changed = False
+    if isinstance(name, str) and name in legacy_names:
+        payload["name"] = _DEFAULT_AGENT_NAME
+        changed = True
+    if isinstance(description, str) and description in legacy_descriptions:
+        payload["description"] = _DEFAULT_AGENT_DESCRIPTION
+        changed = True
+    if not changed:
+        return
+
+    try:
+        tmp_path = default_workspace / "agent.json.tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        tmp_path.replace(agent_config_path)
+        logger.info(
+            "Migrated default agent display name to %s (%s)",
+            _DEFAULT_AGENT_NAME,
+            agent_config_path,
+        )
+    except OSError as exc:
+        logger.warning(
+            "Failed to migrate default agent display name: %s",
+            exc,
+        )
+
+
 def ensure_default_agent_exists() -> None:
     """Ensure that the default agent exists in config.
 
@@ -677,6 +732,9 @@ def _do_ensure_default_agent() -> None:
     default_workspace.mkdir(parents=True, exist_ok=True)
 
     _ensure_workspace_json_files(default_workspace, "default agent")
+
+    if agent_existed:
+        _migrate_legacy_default_agent_display_name(default_workspace)
 
     # Only update config if agent didn't exist
     if not agent_existed:

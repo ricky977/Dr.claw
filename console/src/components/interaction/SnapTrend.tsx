@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import { Line, type LineConfig } from "@ant-design/plots";
-import NumberFlow from "@number-flow/react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useTranslation } from "react-i18next";
 import styles from "./SnapTrend.module.less";
@@ -22,7 +21,7 @@ export function SnapTrend({
   const accent =
     (isDark ? previewTheme.dark?.accent : undefined) ??
     previewTheme.accent ??
-    (isDark ? "#ff9d4d" : "#ff7f16");
+    (isDark ? "#4f7df3" : "#2657c9");
   const chart = useRef<Chart | null>(null);
   const touch = useRef<number | null>(null);
   const [selected, setSelected] = useState<string>();
@@ -93,17 +92,12 @@ export function SnapTrend({
           {selectedPoints.map((point) => (
             <span key={String(point[seriesField])}>
               <small>{String(point[seriesField] ?? label)}</small>
-              {Number.isFinite(point.value) ? (
-                <NumberFlow
-                  value={point.value}
-                  locales={compact ? "en" : i18n.language}
-                  respectMotionPreference
-                  format={{ notation: "compact", maximumFractionDigits: 1 }}
-                  transformTiming={{ duration: 180, easing: "ease-out" }}
-                />
-              ) : (
-                "—"
-              )}
+              {Number.isFinite(point.value)
+                ? new Intl.NumberFormat(compact ? "en" : i18n.language, {
+                    notation: "compact",
+                    maximumFractionDigits: 1,
+                  }).format(point.value)
+                : "—"}
             </span>
           ))}
         </div>

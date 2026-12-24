@@ -178,6 +178,20 @@ def ensure_local_runtime_initialized() -> None:
             else working_dir / "workspaces" / "default"
         )
         workspace.mkdir(parents=True, exist_ok=True)
+        candidate_roots = [working_dir, workspace]
+        workspaces_dir = working_dir / "workspaces"
+        if workspaces_dir.is_dir():
+            candidate_roots.extend(
+                path for path in workspaces_dir.iterdir() if path.is_dir()
+            )
+        if any(
+            (root / name).exists()
+            for root in candidate_roots
+            for name in ("active_skills", "customized_skills")
+        ):
+            from ..app.migration import migrate_legacy_skills_to_skill_pool
+
+            migrate_legacy_skills_to_skill_pool()
         ensure_skill_pool_initialized()
         _sync_default_workspace_skills(workspace)
         language = config.agents.language or "zh"

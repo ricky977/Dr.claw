@@ -159,7 +159,7 @@ export function MarketPluginList({
         title: t("pluginManager.compatWarningTitle", "Compatibility Warning"),
         content: t("pluginManager.compatWarningContent", {
           defaultValue:
-            "This plugin is labeled for QwenPaw {{labels}}. Your QwenPaw version is {{version}}. Installing it may cause errors. Are you sure you want to continue?",
+            "This plugin is labeled for Dr.Claw {{labels}}. Your Dr.Claw version is {{version}}. Installing it may cause errors. Are you sure you want to continue?",
           labels: entry.qwenpaw_compat_labels?.join(", ") ?? "unknown",
           version: qwenpawVersion ?? "unknown",
         }),
@@ -176,9 +176,9 @@ export function MarketPluginList({
     <Tooltip
       title={
         !isCompatible(entry)
-          ? `This plugin is labeled for QwenPaw ${
+          ? `This plugin is labeled for Dr.Claw ${
               entry.qwenpaw_compat_labels?.join(", ") ?? "unknown"
-            }; compatibility with QwenPaw ${
+            }; compatibility with Dr.Claw ${
               qwenpawVersion ?? "unknown"
             } is unverified.`
           : undefined
@@ -224,7 +224,7 @@ export function MarketPluginList({
         color={isCompatible(entry) ? "green" : "orange"}
         style={{ margin: 0, fontSize: 11 }}
       >
-        {`QwenPaw ${entry.qwenpaw_compat_labels.join(", ")}`}
+        {`Dr.Claw ${entry.qwenpaw_compat_labels.join(", ")}`}
       </Tag>
     ) : null;
 

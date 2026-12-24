@@ -63,15 +63,15 @@
   },
   "desktop": {
     "update": {
-      "title": "Atualizar o QwenPaw?",
+      "title": "Atualizar o Dr.Claw?",
       "otherWindows_one": "Há mais {{count}} janela aberta.",
       "otherWindows_other": "Há mais {{count}} janelas abertas.",
-      "description": "A atualização fechará todas as janelas do QwenPaw e interromperá as tarefas em execução.",
+      "description": "A atualização fechará todas as janelas do Dr.Claw e interromperá as tarefas em execução.",
       "confirm": "Fechar e atualizar",
       "preparing": "Fechando janelas…"
     },
     "closeWindow": {
-      "title": "Fechar o QwenPaw?",
+      "title": "Fechar o Dr.Claw?",
       "description": "Continue em segundo plano para manter suas tarefas. Sair completamente encerra as tarefas em execução.",
       "remember": "Lembrar minha escolha",
       "showWindow": "Mostrar janela",
@@ -80,7 +80,7 @@
       "keepRunning": "Continuar em segundo plano",
       "quitting": "Saindo…",
       "stopService": "Sair completamente",
-      "stopBlocked": "O QwenPaw ainda está em uso em outras janelas ou aplicativos. Feche-os antes de sair completamente.",
+      "stopBlocked": "O Dr.Claw ainda está em uso em outras janelas ou aplicativos. Feche-os antes de sair completamente.",
       "preference": "Fechar Janela",
       "askEveryTime": "Perguntar sempre"
     }
@@ -119,9 +119,9 @@
     }
   },
   "portabilityImport": {
-    "qwenpawOnly": "A importação está disponível apenas para agentes que usam o backend QwenPaw. Selecione um agente QwenPaw para continuar.",
+    "qwenpawOnly": "A importação está disponível apenas para agentes que usam o backend Dr.Claw. Selecione um agente Dr.Claw para continuar.",
     "title": "Importar",
-    "description": "Importe dados de outros aplicativos para o QwenPaw. Escolha a origem, visualize e selecione o conteúdo. Os dados só serão gravados no QwenPaw quando você iniciar a importação.",
+    "description": "Importe dados de outros aplicativos para o Dr.Claw. Escolha a origem, visualize e selecione o conteúdo. Os dados só serão gravados no Dr.Claw quando você iniciar a importação.",
     "steps": {
       "sources": "Aplicativos",
       "inventory": "Escolher conteúdo",
@@ -170,14 +170,14 @@
     "importing": "Importação em andamento",
     "cancelling": "Interrompendo importação",
     "cancellingHint": "Aguardando o Agent de reparo de compatibilidade parar com segurança.",
-    "keepOpen": "Revise cada item abaixo. Não feche o QwenPaw durante a importação.",
+    "keepOpen": "Revise cada item abaixo. Não feche o Dr.Claw durante a importação.",
     "details": "Detalhes da migração",
     "targetAgent": "Agente de destino: {{agent}}",
     "selectAllFailed": "Selecionar todas as ferramentas com falha",
     "retrySelected": "Tentar novamente as selecionadas ({{count}})",
-    "retryConfirm": "Tentar novamente {{count}} ferramentas com falha selecionadas? Itens existentes do QwenPaw serão preservados.",
+    "retryConfirm": "Tentar novamente {{count}} ferramentas com falha selecionadas? Itens existentes do Dr.Claw serão preservados.",
     "pluginWarningTitle": "Aviso de execução de plugin",
-    "pluginWarning": "Estes plugins podem instalar dependências Python, executar código no processo do QwenPaw e registrar ferramentas, Hooks, rotas ou comandos globais. Selecionar um plugin também importa suas configurações e credenciais MCP vinculadas, desativadas para revisão. Importe apenas plugins de fontes confiáveis.",
+    "pluginWarning": "Estes plugins podem instalar dependências Python, executar código no processo do Dr.Claw e registrar ferramentas, Hooks, rotas ou comandos globais. Selecionar um plugin também importa suas configurações e credenciais MCP vinculadas, desativadas para revisão. Importe apenas plugins de fontes confiáveis.",
     "pluginWarningConfirm": "Confio nas fontes destes plugins e permito a instalação de dependências e a execução de código.",
     "pluginWarningAction": "Confirmar e importar",
     "done": "Concluir"
@@ -315,13 +315,13 @@
     "appInstalled": "Aplicativo instalado com sucesso",
     "appInstallFailed": "Falha na instalação do aplicativo",
     "appCompatibilityWarningTitle": "Aviso de compatibilidade do aplicativo",
-    "appCompatibilityWarningContent": "Este aplicativo é destinado ao QwenPaw {{labels}}, mas a versão atual do QwenPaw é {{version}}. A instalação pode causar erros. Continuar?",
+    "appCompatibilityWarningContent": "Este aplicativo é destinado ao Dr.Claw {{labels}}, mas a versão atual do Dr.Claw é {{version}}. A instalação pode causar erros. Continuar?",
     "appCompatibilityWarningConfirm": "Instalar mesmo assim",
-    "appCompatibilityUnverified": "A compatibilidade com a versão atual do QwenPaw não foi verificada.",
+    "appCompatibilityUnverified": "A compatibilidade com a versão atual do Dr.Claw não foi verificada.",
     "restoreAll": "Restaurar tudo",
     "returnToConsole": "Voltar ao console",
     "desktopMode": "Modo desktop",
-    "qwenpawMenu": "Menu QwenPaw",
+    "qwenpawMenu": "Menu Dr.Claw",
     "restoredAll": "Todos os aplicativos restaurados",
     "sortBy": "Ordenar por",
     "sortFree": "Organização livre",
@@ -457,7 +457,7 @@
     "providerTypeLocalWhisperDesc": "Run transcription locally using the openai-whisper Python library. Requires both ffmpeg and openai-whisper to be installed.",
     "localWhisperReady": "Local Whisper is ready. Both ffmpeg and openai-whisper are installed.",
     "localWhisperMissing": "Local Whisper is not ready. Missing dependencies must be installed.",
-    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}. Install missing dependencies: ffmpeg (system package) and openai-whisper (uv pip install openai-whisper, or install QwenPaw with the [whisper] extra).",
+    "localWhisperMissingDesc": "ffmpeg: {{ffmpeg}} | openai-whisper: {{whisper}}. Install missing dependencies: ffmpeg (system package) and openai-whisper (uv pip install openai-whisper, or install Dr.Claw with the [whisper] extra).",
     "providerLabel": "Whisper API Provedor",
     "providerDescription": "Select which provider to use for audio transcription via the Whisper API. Only providers with a Whisper-compatible endpoint are shown.",
     "providerPlaceholder": "Selecionar a provider...",
@@ -545,7 +545,7 @@
     "restoreModeCustomDesc": "Select the contents to restore, such as specific agents, config, etc.; existing agents not included in this restore will be preserved",
     "restoreModeFullDisabled": "Full backup only",
     "defaultWorkspaceDir": "Agente Padrao Workspace Directory",
-    "defaultWorkspaceDirPlaceholder": "Leave empty to use ~/.qwenpaw/workspaces",
+    "defaultWorkspaceDirPlaceholder": "Leave empty to use ~/.drclaw/workspaces",
     "defaultWorkspaceDirHint": "If the agent's original workspace path does not exist, the agent will be saved under <default path>/<agent ID>. If it exists, the agent's original workspace path will be used.",
     "restoreStrategy": "Estratégia de restauração",
     "restoreStrategyPreserve": "Preservar segurança local e MCP",
@@ -716,12 +716,12 @@
       "eyebrow": "Arquitetura do agente",
       "typeTitle": "Escolha como este agente funciona",
       "typeDescription": "O tipo de agente controla todas as conversas no Chat, Coding e Channel.",
-      "nativeTitle": "Agente nativo do QwenPaw",
+      "nativeTitle": "Agente nativo do Dr.Claw",
       "nativeBadge": "Nativo",
-      "nativeDescription": "Usa o LLM, Skills, ferramentas, memória e runtime do QwenPaw configurados.",
+      "nativeDescription": "Usa o LLM, Skills, ferramentas, memória e runtime do Dr.Claw configurados.",
       "thirdPartyTitle": "Agente de terceiros",
       "thirdPartyBadge": "Terceiros",
-      "thirdPartyDescription": "Usa um runtime de agente externo autorizado em vez de um modelo do QwenPaw.",
+      "thirdPartyDescription": "Usa um runtime de agente externo autorizado em vez de um modelo do Dr.Claw.",
       "providerTitle": "Escolha um agente de terceiros",
       "providerDescription": "A autenticação é compartilhada neste dispositivo; projetos e conversas permanecem isolados por agente.",
       "codexHint": "ChatGPT OAuth · Workspace do agente",
@@ -729,10 +729,10 @@
       "account": "Conta do Codex",
       "qoderAccount": "Conta do Qoder",
       "binary": "Executável do Codex",
-      "binaryHelp": "Deixe em branco para priorizar o Codex CLI incluído no SDK Python e detectar uma instalação independente. Se preencher, informe o caminho completo para codex no macOS/Linux ou codex.exe no Windows. Binários internos do aplicativo ChatGPT ou de extensões do editor não são compatíveis. O QwenPaw também lê CODEX_BINARY e o PATH do backend.",
+      "binaryHelp": "Deixe em branco para priorizar o Codex CLI incluído no SDK Python e detectar uma instalação independente. Se preencher, informe o caminho completo para codex no macOS/Linux ou codex.exe no Windows. Binários internos do aplicativo ChatGPT ou de extensões do editor não são compatíveis. O Dr.Claw também lê CODEX_BINARY e o PATH do backend.",
       "binaryPlaceholder": "Detectar automaticamente ou colar o caminho do executável Codex",
       "qoderBinary": "Executável do Qoder",
-      "qoderBinaryHelp": "Deixe em branco para usar o qodercli incluído no SDK Python ou detectar uma instalação existente. Se preencher, informe o caminho completo para qodercli no macOS/Linux ou qodercli.exe no Windows. O QwenPaw também lê QODERCLI_PATH e o PATH do backend.",
+      "qoderBinaryHelp": "Deixe em branco para usar o qodercli incluído no SDK Python ou detectar uma instalação existente. Se preencher, informe o caminho completo para qodercli no macOS/Linux ou qodercli.exe no Windows. O Dr.Claw também lê QODERCLI_PATH e o PATH do backend.",
       "qoderBinaryPlaceholder": "Detectar automaticamente ou colar o caminho do qodercli",
       "detect": "Detectar",
       "detectedBinary": "Codex detectado",
@@ -748,7 +748,7 @@
       "codexNotFound": "O runtime do Codex não foi encontrado. Instale qwenpaw[codex] ou forneça um Codex CLI independente.",
       "qoderNotFound": "O runtime do Qoder não foi encontrado. Instale qwenpaw[qoder] ou forneça o qodercli.",
       "chatSettingsHint": "Escolha o modelo, o nível de raciocínio e as permissões de execução na barra de ferramentas do Chat.",
-      "capabilityTitle": "Recursos do QwenPaw",
+      "capabilityTitle": "Recursos do Dr.Claw",
       "inheritedSkills": "Skills",
       "inheritedMcp": "Servidores MCP",
       "runtimeInherited": "Herdado em execução · novas sessões",
@@ -804,7 +804,7 @@
     "deleteSuccess": "Agente deleted successfully",
     "deleteFailed": "Falhou to Excluir Agente",
     "selectAgent": "Selecionar Agente",
-    "defaultDisplayName": "Agente Padrao",
+    "defaultDisplayName": "Dr.Claw",
     "currentWorkspace": "Agente Atual",
     "switchSuccess": "Agente switched successfully",
     "switchFailed": "Falhou to switch Agente",
@@ -819,7 +819,7 @@
     "nameRequired": "Please enter Agente Nome",
     "namePlaceholder": "e.g.: My Agente",
     "descriptionPlaceholder": "Briefly describe this agent's purpose...",
-    "workspaceHelp": "Leave empty to auto-generate in ~/.qwenpaw/workspaces/<id>",
+    "workspaceHelp": "Leave empty to auto-generate in ~/.drclaw/workspaces/<id>",
     "dragHandleTooltip": "Drag to reorder Agentes",
     "reorderSuccess": "Agente order saved",
     "reorderFailed": "Falha ao Salvar Agente order",
@@ -951,7 +951,7 @@
     "description": "Manage agent skills and capabilities.",
     "preload": "Pré-carregar",
     "preloadHint": "Quando ativado, o agente pré-carrega esta Skill e não precisa procurá-la e carregá-la durante a conversa.",
-    "qwenpawManaged": "Gerenciado pelo QwenPaw",
+    "qwenpawManaged": "Gerenciado pelo Dr.Claw",
     "qwenpawManagedHint": "Editável e projetado em agentes de terceiros compatíveis durante a execução.",
     "providerManaged": "Skills do agente de terceiros",
     "providerManagedHint": "Descobertas no agente de terceiros atual e exibidas somente para leitura.",
@@ -959,7 +959,7 @@
     "readOnly": "Somente leitura",
     "noDescription": "Nenhuma descrição disponível.",
     "providerSkillDetails": "Detalhes da Skill do agente de terceiros",
-    "providerManagedDetailHint": "Esta Skill é gerenciada pelo agente de terceiros. O QwenPaw pode exibi-la e usá-la, mas não pode modificá-la.",
+    "providerManagedDetailHint": "Esta Skill é gerenciada pelo agente de terceiros. O Dr.Claw pode exibi-la e usá-la, mas não pode modificá-la.",
     "provider": "Agente de terceiros",
     "scope": "Escopo",
     "statusLabel": "Status",
@@ -1213,7 +1213,7 @@
   },
   "mcp": {
     "title": "MCP Clients",
-    "qwenpawManaged": "Gerenciado pelo QwenPaw",
+    "qwenpawManaged": "Gerenciado pelo Dr.Claw",
     "qwenpawManagedHint": "A configuração compartilhada do painel é injetada nos Agents de terceiros compatíveis durante a execução.",
     "providerManaged": "MCP local do {{provider}}",
     "providerManagedHint": "Detectado na configuração do agente de terceiros; é somente leitura e exclusivo desse agente.",
@@ -1610,7 +1610,7 @@
     "importReviewBadge": "Importação precisa de revisão",
     "importReviewApprove": "Aprovar revisão",
     "importReviewTitle": "Revisar tarefa importada",
-    "importReviewContent": "Você verificou as instruções, o diretório e as permissões de “{{name}}” e confirmou que ela pode ser executada com segurança no QwenPaw? Após a aprovação, continuará desativada e deverá ser ativada separadamente.",
+    "importReviewContent": "Você verificou as instruções, o diretório e as permissões de “{{name}}” e confirmou que ela pode ser executada com segurança no Dr.Claw? Após a aprovação, continuará desativada e deverá ser ativada separadamente.",
     "importReviewConfirm": "Aprovar revisão",
     "importReviewSuccess": "Revisão aprovada. A tarefa continua desativada; ative-a quando estiver pronta.",
     "importReviewFailed": "Não foi possível aprovar a revisão",
@@ -1719,7 +1719,7 @@
     "welcomeGreeting": "Welcome Greeting",
     "welcomeText": "Welcome Message",
     "welcomeTextTooltip": "Message automatically sent when a user enters a single chat session with the bot for the first time that day",
-    "welcomeTextPlaceholder": "e.g. Hello! I'm QwenPaw. How can I help you?",
+    "welcomeTextPlaceholder": "e.g. Hello! I'm Dr.Claw. How can I help you?",
     "loginWeCom": "Get WeCom QR Code",
     "wecomSetupGuide": "When creating a bot via QR code, please select \"Skip Authorization\" when asked to authorize bot capabilities. If you select \"Confirm Authorization\", users other than the bot creator may not be able to interact with the bot.",
     "wecomScanAuth": "Scan to Authorize",
@@ -1794,7 +1794,7 @@
     "wechatBotTokenTooltip": "Bearer token obtained after QR code login. Leave empty to trigger QR code login on startup.",
     "wechatBotTokenPlaceholder": "Auto-filled after QR login, or paste manually",
     "wechatBotTokenFile": "Token File Caminho",
-    "wechatBotTokenFileTooltip": "Path to persist the bot token. Defaults to ~/.qwenpaw/wechat_bot_token",
+    "wechatBotTokenFileTooltip": "Path to persist the bot token. Defaults to ~/.drclaw/wechat_bot_token",
     "wechatMediaDir": "Media Directory",
     "wechatMessageMerge": "Message Merge",
     "wechatMessageMergeTooltip": "Merge multiple reply messages into fewer messages to avoid hitting the WeChat 10-message limit per context_token. When enabled with delay 0, all text replies are merged into a single message sent at the end. A positive delay (in ms) merges adjacent messages within that time window.",
@@ -1925,7 +1925,8 @@
     "requiredField": "Informe {{field}}",
     "portRange": "A porta deve estar entre 1 e 65535",
     "developmentMode": "Desenvolvimento (pyVoIP)",
-    "productionMode": "Produção (LiveKit)"
+    "productionMode": "Produção (LiveKit)",
+    "openimGuide": "OpenIM uses a WebSocket long connection (no public IP or webhook). After creating a robot user, set API URL, App ID, and App Secret. Supports DM and group chats (text / image / audio / video / file). For groups, enable Require @Mention and Share Context in Group as needed."
   },
   "sessions": {
     "title": "Sessoes",
@@ -2014,7 +2015,7 @@
     "noCustomVariables": "Nenhuma variável personalizada adicionada.",
     "editVariable": "Editar variável",
     "applyNow": "Aplicar agora",
-    "applyHint": "O processo atual do QwenPaw é atualizado imediatamente. Processos MCP em execução precisam ser recarregados.",
+    "applyHint": "O processo atual do Dr.Claw é atualizado imediatamente. Processos MCP em execução precisam ser recarregados.",
     "applied": "Variável de ambiente aplicada",
     "appliedWithFailures": "Salvo, mas {{count}} processo(s) MCP não puderam ser recarregados",
     "resetVariable": "Redefinir variável",
@@ -2029,15 +2030,15 @@
     "restartNone": "Não recarregar",
     "restartAllStdio": "Recarregar todos os MCPs stdio",
     "readonlyReason": {
-      "startup": "Definido quando o QwenPaw inicia",
+      "startup": "Definido quando o Dr.Claw inicia",
       "agent_owned": "Gerenciado pela configuração de cada Agent",
       "initial_default": "Usado apenas como padrão inicial do Agent"
     },
     "mutabilityDescription": {
-      "hot_runtime": "Lido do processo QwenPaw atual no início de cada operação.",
+      "hot_runtime": "Lido do processo Dr.Claw atual no início de cada operação.",
       "hot_process": "Disponível por os.getenv() e herdado por futuros subprocessos.",
       "startup_only": "Somente para referência; não pode ser alterado durante a execução.",
-      "internal": "Gerenciado internamente pelo QwenPaw."
+      "internal": "Gerenciado internamente pelo Dr.Claw."
     },
     "variableDescriptions": {
       "QWENPAW_SHELL_MEMORY_LIMIT_MB": "Proteção de memória da árvore de processos do shell: 0 desativa a proteção, auto usa metade da memória disponível (até 4096 MiB), ou informe um limite inteiro positivo em MiB. Os limites definidos também ficam restritos à metade da memória disponível. As alterações valem a partir da próxima chamada do shell; comandos em execução mantêm o limite inicial. A proteção por verificações periódicas não é um limite rígido de memória imposto pelo sistema operacional.",
@@ -2045,11 +2046,11 @@
       "QWENPAW_LLM_STREAM_IDLE_TIMEOUT": "Espera máxima entre partes relevantes do stream; zero desativa o monitoramento."
     },
     "source": {
-      "user": "QwenPaw",
+      "user": "Dr.Claw",
       "system": "Sistema",
       "default": "Padrão"
     },
-    "qwenpawSettings": "Configurações de ambiente do QwenPaw",
+    "qwenpawSettings": "Configurações de ambiente do Dr.Claw",
     "emptyValue": "String vazia"
   },
   "modelSelector": {
@@ -2535,7 +2536,7 @@
     },
     "chatgpt": {
       "contextHelp": "Limite da conta: {{maximum}} tokens; orçamento padrão da sessão: {{default}} tokens.",
-      "localHelp": "Devido às políticas da OpenAI e ao retorno OAuth local, o QwenPaw e o navegador devem estar no mesmo computador.",
+      "localHelp": "Devido às políticas da OpenAI e ao retorno OAuth local, o Dr.Claw e o navegador devem estar no mesmo computador.",
       "account": "Conta ChatGPT",
       "connected": "Assinatura ChatGPT conectada",
       "disconnected": "Não conectado",
@@ -2547,9 +2548,9 @@
       "accountActions": "Ações da conta ChatGPT",
       "connectedShort": "Conectado",
       "signOut": "Sair",
-      "revokeWarning": "Você saiu localmente. A revogação não foi confirmada; desconecte o QwenPaw nas configurações do ChatGPT.",
+      "revokeWarning": "Você saiu localmente. A revogação não foi confirmada; desconecte o Dr.Claw nas configurações do ChatGPT.",
       "modelHelp": "Os modelos vêm da conta ChatGPT atual. O uso consome os limites da assinatura ou créditos. Configurações de amostragem e limite de tokens de saída não são compatíveis com este acesso.",
-      "oauthDescription": "O navegador será aberto para autorizar o uso da sua assinatura ChatGPT. Volte ao QwenPaw ao concluir."
+      "oauthDescription": "O navegador será aberto para autorizar o uso da sua assinatura ChatGPT. Volte ao Dr.Claw ao concluir."
     },
     "providerVariants": {
       "chatgpt": "Assinatura ChatGPT"
@@ -2797,7 +2798,7 @@
       "enableRepetitionProtection": "Ativar proteção contra repetição",
       "removeRule": "Remover regra",
       "custom": "Personalizado",
-      "customDescription": "Crie um pipeline salvo com Gates integrados do QwenPaw.",
+      "customDescription": "Crie um pipeline salvo com Gates integrados do Dr.Claw.",
       "duplicate": "Duplicar",
       "delete": "Excluir",
       "displayName": "Nome de exibição",
@@ -2830,9 +2831,9 @@
       "completionRubricDescription": "Verifica o sinal de conclusão em respostas de texto sem chamadas de ferramentas.",
       "completionRubricHelp": "Acionada após respostas de texto sem chamadas de ferramentas. O agente produz o sinal de conclusão quando termina; caso contrário, continua trabalhando até atingir o máximo de rodadas de avaliação.",
       "completionPrompt": "Prompt de verificação da conclusão",
-      "completionPromptHelp": "Descreva quando o resultado está completo. O QwenPaw injeta automaticamente a instrução de saída do sinal de conclusão.",
+      "completionPromptHelp": "Descreva quando o resultado está completo. O Dr.Claw injeta automaticamente a instrução de saída do sinal de conclusão.",
       "completionSignal": "Sinal de conclusão",
-      "completionSignalHelp": "O QwenPaw injeta este sinal e a instrução para produzir somente ele no prompt de verificação. Somente uma correspondência exata, sem diferenciar maiúsculas e após remover espaços, encerra o Loop.",
+      "completionSignalHelp": "O Dr.Claw injeta este sinal e a instrução para produzir somente ele no prompt de verificação. Somente uma correspondência exata, sem diferenciar maiúsculas e após remover espaços, encerra o Loop.",
       "removeCriterion": "Remover critério {{number}}",
       "totalTokensHelp": "Limite combinado de tokens de entrada e saída usados neste turno.",
       "promptTokensHelp": "Inclui instruções do sistema, contexto da conversa, esquemas e resultados de ferramentas.",
@@ -2891,7 +2892,7 @@
       "advisorPlanDescription": "O conselheiro escreve um plano antes do primeiro passo do agente.",
       "advisorPlanHelp": "O plano é injetado no contexto do agente como uma chamada e resultado de consult_advisor, e aparece no chat enquanto está sendo escrito.",
       "advisorFollowupTitle": "Intervenção automática no meio da execução",
-      "advisorFollowupDescription": "O QwenPaw observa os resultados das ferramentas e chama o conselheiro quando o agente continua falhando.",
+      "advisorFollowupDescription": "O Dr.Claw observa os resultados das ferramentas e chama o conselheiro quando o agente continua falhando.",
       "advisorFollowupHelp": "Dispara quando as falhas seguidas, ou as falhas dentro da janela recente, atingem os limites abaixo, no máximo um número definido de vezes por execução. Os contadores zeram após cada intervenção. O conselheiro responde CONTINUE, ou ADJUST com um plano revisado.",
       "advisorOnDemandTitle": "Consulta sob demanda",
       "advisorOnDemandDescription": "O agente pode perguntar ao conselheiro por conta própria pela ferramenta consult_advisor.",
@@ -3071,7 +3072,7 @@
     "dreamCronRequired": "Insira uma expressão Cron quando o Dream estiver ativado",
     "dreamCronInvalid": "Insira uma expressão Cron válida de 5 campos",
     "autoMemorySearch": "Busca automática na memória (Beta)",
-    "autoMemorySearchTooltip": "Auto memory search to run on every conversation turn. Each query will automatically invoke memory search capabilities, helping QwenPaw understand you better — but this increases token consumption.",
+    "autoMemorySearchTooltip": "Auto memory search to run on every conversation turn. Each query will automatically invoke memory search capabilities, helping Dr.Claw understand you better — but this increases token consumption.",
     "autoMaxResults": "Automatico Pesquisar Max Results",
     "autoMaxResultsTooltip": "Maximum number of results returned when auto memory search is enabled",
     "autoMaxResultsRequired": "Max results is Obrigatorio",
@@ -3234,7 +3235,7 @@
     "contextManagerBackend": "Context Manager Backend",
     "contextManagerBackendTooltip": "Backend type for the context manager. Currently only Light is supported.",
     "contextStrategy": "Context Strategy",
-    "contextStrategyTooltip": "How the agent manages long context. Scroll (recommended) persists evicted turns to a durable history store and recalls them on demand; Native uses in-place compression. Restart QwenPaw for changes to take effect.",
+    "contextStrategyTooltip": "How the agent manages long context. Scroll (recommended) persists evicted turns to a durable history store and recalls them on demand; Native uses in-place compression. Restart Dr.Claw for changes to take effect.",
     "contextStrategyScroll": "Scroll",
     "contextStrategyNative": "Native",
     "offloadPolicy": {
@@ -3398,7 +3399,7 @@
       },
       "migration_compat_inspect": {
         "name": "Inspecionar dados de migração",
-        "description": "Inspecione os dados preparados e os recursos atuais do QwenPaw."
+        "description": "Inspecione os dados preparados e os recursos atuais do Dr.Claw."
       },
       "migration_compat_read_file": {
         "name": "Ler arquivos de migração",
@@ -3466,7 +3467,7 @@
       "title": "Novo Versao available: v{{version}}",
       "viewReleases": "Visualizar Releases",
       "installDesktopUpdate": "Atualizar agora",
-      "desktopInstallHint": "QwenPaw Desktop {{version}} está pronto para instalar. O aplicativo será reiniciado após a atualização.",
+      "desktopInstallHint": "Dr.Claw Desktop {{version}} está pronto para instalar. O aplicativo será reiniciado após a atualização.",
       "checking": "Verificando atualizações…",
       "checkingHint": "Confirmando a versão mais recente",
       "downloading": "Baixando atualização",
@@ -3483,7 +3484,7 @@
       "errors": {
         "network": "Não foi possível alcançar o servidor de atualização. Verifique sua internet e tente novamente.",
         "signature": "Assinatura do arquivo de atualização inválida. Tente baixar novamente.",
-        "appLocation": "O QwenPaw está sendo executado a partir de um local somente leitura do macOS. Mova QwenPaw.app para a pasta Aplicativos, abra-o a partir de lá e tente atualizar novamente.",
+        "appLocation": "O Dr.Claw está sendo executado a partir de um local somente leitura do macOS. Mova Dr.Claw.app para a pasta Aplicativos, abra-o a partir de lá e tente atualizar novamente.",
         "other": "Falha na atualização."
       },
       "updateLater": "Baixar em segundo plano",
@@ -3501,7 +3502,7 @@
     "quickMenu": {
       "settings": "Configurações",
       "appearance": "Aparência",
-      "about": "Sobre o QwenPaw"
+      "about": "Sobre o Dr.Claw"
     },
     "collapse": "Recolher barra lateral",
     "expand": "Expandir barra lateral",
@@ -3529,7 +3530,7 @@
     "searchAgentTaskOnly": "Esta configuração está disponível apenas para tarefas de agente.",
     "searchEnableFallback": "Ative os modelos de fallback para configurar a lista de fallback.",
     "searchUnsupportedChannel": "Este canal não oferece suporte a estas configurações de controle de acesso.",
-    "searchUnsupportedBackend": "O roteamento de modelos está disponível para agentes QwenPaw.",
+    "searchUnsupportedBackend": "O roteamento de modelos está disponível para agentes Dr.Claw.",
     "groups": {
       "application": "Configurações do aplicativo",
       "agentConfiguration": "Configuração do agente",
@@ -3543,7 +3544,7 @@
     "descriptions": {
       "general": "Idioma, tema e comportamento do aplicativo",
       "navigation": "Visibilidade da barra lateral",
-      "agents": "Perfis do QwenPaw, Codex e Qoder",
+      "agents": "Perfis do Dr.Claw, Codex e Qoder",
       "models": "Provedores, credenciais e catálogo de modelos",
       "skillPool": "Skills e extensões reutilizáveis",
       "channels": "Conectar canais de mensagens e IM",
@@ -4035,7 +4036,7 @@
       "settings": "Configurações do sistema"
     },
     "actions": {
-      "backToQwenPaw": "Voltar para QwenPaw",
+      "backToQwenPaw": "Voltar ao Console",
       "useLightTheme": "Use tema claro",
       "useDarkTheme": "Usar tema escuro",
       "signOut": "Sair",
@@ -4101,9 +4102,9 @@
       "noFallback": "Nenhum substituto sem sandbox",
       "executionBlocked": "A execução do tempo de execução está bloqueada",
       "isolationTitle": "Isolamento local com falha fechada",
-      "isolationDescription": "Toda a árvore do processo de tempo de execução está em área restrita. Se a sonda de isolamento nativo falhar, QwenPaw se recusará a iniciá-la.",
+      "isolationDescription": "Toda a árvore do processo de tempo de execução está em área restrita. Se a sonda de isolamento nativo falhar, Dr.Claw se recusará a iniciá-la.",
       "unavailableTitle": "Back-end de tempo de execução seguro indisponível",
-      "unavailableDescription": "{{provisioner}} está indisponível: {{reason}} Verifique a instalação, o status de execução e a configuração do sistema do backend e reinicie o QwenPaw Hub.",
+      "unavailableDescription": "{{provisioner}} está indisponível: {{reason}} Verifique a instalação, o status de execução e a configuração do sistema do backend e reinicie o Dr.Claw Hub.",
       "unavailableUserDescription": "O backend de runtime está temporariamente indisponível. Entre em contato com um administrador.",
       "preflightFailed": "A simulação de segurança falhou.",
       "localEndpoint": "Ponto de extremidade local · {{endpoint}}",
@@ -4119,7 +4120,7 @@
       "rebuildTitle": "Reconstruir {{id}} com a imagem atual?",
       "rebuildDescription": "O contêiner será substituído usando a imagem nas configurações do sistema. Espaço de trabalho persistente, segredos e backups são mantidos.",
       "emptyTitle": "Ainda não há tempos de execução",
-      "emptyDescription": "Crie o primeiro tempo de execução QwenPaw local isolado."
+      "emptyDescription": "Crie o primeiro tempo de execução Dr.Claw local isolado."
     },
     "users": {
       "eyebrow": "Identidade e acesso",
@@ -4398,7 +4399,7 @@
         "advancedLimits": "Avançado · Limites de requisições",
         "shareLimits": "Compartilhar limites com",
         "shareLimitsHint": "Selecione apenas se o provedor compartilhar limites entre essas conexões. Requisições e chamadas simultâneas são contadas juntas, usando os menores limites do grupo. Os orçamentos de tokens dos membros não são afetados.",
-        "estimatedTokenLimits": "Os limites do modelo não foram totalmente confirmados. Sem metadados de contexto, o QwenPaw usa o padrão de 131.072 tokens. Deixe o limite de saída vazio para usar o padrão do provedor; o máximo real é desconhecido.",
+        "estimatedTokenLimits": "Os limites do modelo não foram totalmente confirmados. Sem metadados de contexto, o Dr.Claw usa o padrão de 131.072 tokens. Deixe o limite de saída vazio para usar o padrão do provedor; o máximo real é desconhecido.",
         "independentLimits": "Limites independentes (padrão)",
         "rpm": "Requisições por minuto",
         "concurrency": "Chamadas simultâneas",
@@ -4643,7 +4644,7 @@
     }
   },
   "login": {
-    "title": "Login to QwenPaw",
+    "title": "Login to Dr.Claw",
     "registerTitle": "Criar Account",
     "firstUserHint": "Create your admin account to get started",
     "usernamePlaceholder": "Username",
@@ -4800,9 +4801,9 @@
   "approvalNotifications": {
     "settingTitle": "Notificações de aprovação na área de trabalho",
     "openApprovals": "Ver aprovações pendentes",
-    "description": "Receba uma notificação do sistema quando chegar uma aprovação enquanto o QwenPaw estiver em segundo plano.",
-    "title": "QwenPaw · Aprovação necessária",
-    "body": "{{tool}} está aguardando sua aprovação. Abra o QwenPaw para revisar.",
+    "description": "Receba uma notificação do sistema quando chegar uma aprovação enquanto o Dr.Claw estiver em segundo plano.",
+    "title": "Dr.Claw · Aprovação necessária",
+    "body": "{{tool}} está aguardando sua aprovação. Abra o Dr.Claw para revisar.",
     "failed": "Não foi possível enviar uma notificação. Verifique as configurações de notificação.",
     "permission": {
       "default": "Permissão necessária ao ativar",
@@ -4813,7 +4814,7 @@
       "unavailable": "Não foi possível verificar a permissão de notificação do sistema. Reabra o aplicativo.",
       "nativeDefault": "Permissão do sistema necessária ao ativar",
       "nativeGranted": "Permissão de notificação do sistema concedida",
-      "nativeDenied": "Bloqueado — permita o QwenPaw nas configurações de notificação do sistema",
+      "nativeDenied": "Bloqueado — permita o Dr.Claw nas configurações de notificação do sistema",
       "unsupported": "Este navegador não oferece suporte a notificações da área de trabalho",
       "insecure": "Abra via HTTPS ou localhost para ativar as notificações"
     }
@@ -4936,7 +4937,7 @@
   "codingMode": {
     "title": "Modo de Codificação",
     "experimental": "Funcionalidade Experimental",
-    "experimentalDesc": "O Modo de Codificação transforma o QwenPaw em uma IDE Web leve com editor de código, árvore de arquivos, integração Git e assistência de codificação por IA.",
+    "experimentalDesc": "O Modo de Codificação transforma o Dr.Claw em uma IDE Web leve com editor de código, árvore de arquivos, integração Git e assistência de codificação por IA.",
     "experimentalNote": "Esta funcionalidade é experimental e ainda está em desenvolvimento ativo. Algumas funcionalidades podem ser limitadas ou mudar em atualizações futuras.",
     "confirmBtn": "Ativar Modo de Codificação",
     "enterTooltip": "Entrar no Modo de Codificação",
@@ -4972,7 +4973,7 @@
     "importing": "Importando...",
     "dropFailed": "Falha ao ler a pasta",
     "workingDir": "Diretório de trabalho",
-    "importCopyNote": "A pasta será copiada para a biblioteca de projetos gerenciada do QwenPaw. Os arquivos originais não serão modificados.",
+    "importCopyNote": "A pasta será copiada para a biblioteca de projetos gerenciada do Dr.Claw. Os arquivos originais não serão modificados.",
     "importCopyDesc": "A importacao cria uma copia da pasta. O Agent trabalha na copia e seus arquivos originais nao sao alterados. Para trabalhar diretamente no original, use \"Workspace padrão\".",
     "openDirEmpty": "Sem subdiretórios",
     "openDirHiddenFolders": "Pastas Ocultas"
@@ -5283,7 +5284,7 @@
     "title": "Comunidade e mensagens",
     "settingsDescription": "Conta da comunidade e sincronização da caixa de entrada",
     "account": "Conta da comunidade",
-    "connect": "Conectar à Comunidade QwenPaw",
+    "connect": "Conectar à Comunidade Dr.Claw",
     "switchAccount": "Trocar de conta",
     "disconnect": "Desconectar",
     "disconnectTitle": "Desconectar a conta da comunidade?",
@@ -5294,10 +5295,10 @@
     "reopen": "Reabrir página de autorização",
     "invalidAuthorization": "Endereço de autorização da comunidade inválido. Tente novamente.",
     "not_configured": "A conexão de conta da comunidade não está habilitada nesta implantação.",
-    "unsupported_remote": "Abra esta página no computador que executa o QwenPaw para conectar sua conta da comunidade.",
+    "unsupported_remote": "Abra esta página no computador que executa o Dr.Claw para conectar sua conta da comunidade.",
     "syncTitle": "Sincronização de mensagens",
     "syncDescription": "Sincroniza comentários, menções de recursos, interações, feedback e notificações de Minhas Mensagens da Platform para sua caixa de entrada.",
-    "messagesUnavailable": "A sincronização de mensagens está desativada nesta instância do QwenPaw. Sua conta continua conectada.",
+    "messagesUnavailable": "A sincronização de mensagens está desativada nesta instância do Dr.Claw. Sua conta continua conectada.",
     "pauseKeepsMessages": "Pausar a sincronização mantém as mensagens existentes",
     "syncNow": "Sincronizar agora",
     "lastSync": "Última sincronização bem-sucedida",
@@ -5317,7 +5318,7 @@
     "solveCount": "Respostas {{count}}",
     "publishedOn": "Publicado em {{date}}",
     "askedOn": "Perguntado em {{date}}",
-    "description": "Publicações da Comunidade QwenPaw. Compartilhe ideias, faça perguntas e discuta feedback.",
+    "description": "Publicações da Comunidade Dr.Claw. Compartilhe ideias, faça perguntas e discuta feedback.",
     "account": "Conta da comunidade",
     "search": "Buscar publicações",
     "type": "Tipo de publicação",
@@ -5357,8 +5358,8 @@
     "official_announcement": "Lançamentos oficiais",
     "writeOnPlatform": "Escrever um artigo",
     "askOnPlatform": "Fazer uma pergunta",
-    "editorHelp": "Crie perguntas ou artigos no QwenPaw, vincule recursos e receba assistência do agente. Entre na sua conta da comunidade e revise o conteúdo antes de publicar.",
-    "loadErrorHelp": "Verifique a conexão de rede do dispositivo que executa o QwenPaw e tente novamente. O conteúdo já carregado é mantido.",
+    "editorHelp": "Crie perguntas ou artigos no Dr.Claw, vincule recursos e receba assistência do agente. Entre na sua conta da comunidade e revise o conteúdo antes de publicar.",
+    "loadErrorHelp": "Verifique a conexão de rede do dispositivo que executa o Dr.Claw e tente novamente. O conteúdo já carregado é mantido.",
     "commentImage": "Imagem do comentário {{number}}",
     "answers": "Respostas",
     "writeAnswer": "Escrever uma resposta",
@@ -5431,7 +5432,7 @@
     "videoTypeInvalid": "Somente arquivos de vídeo são suportados (mp4, webm, mov…)",
     "videoUploadFailed": "Falha no envio do vídeo",
     "loginRequired": "Entre na Platform para publicar",
-    "loginHelp": "Conecte sua conta da Platform para publicar e comentar no QwenPaw. Navegar não exige login.",
+    "loginHelp": "Conecte sua conta da Platform para publicar e comentar no Dr.Claw. Navegar não exige login.",
     "login": "Entrar na Platform",
     "account": "Publicando como {{name}}",
     "postTitle": "Título",
@@ -5480,7 +5481,7 @@
     "occurredAt": "Ocorrido em",
     "resource": "Recurso relacionado",
     "viewDiscussion": "Ver discussão",
-    "discussionUnavailable": "O link da discussão não está disponível. Visite a Comunidade QwenPaw para encontrá-la.",
+    "discussionUnavailable": "O link da discussão não está disponível. Visite a Comunidade Dr.Claw para encontrá-la.",
     "syncFailed": "Falha na sincronização da comunidade. As mensagens existentes foram mantidas.",
     "syncPaused": "A sincronização da comunidade está pausada. As mensagens existentes continuam disponíveis.",
     "connectHint": "Conecte sua conta da comunidade para receber respostas, menções e feedback de recursos aqui.",
@@ -5494,7 +5495,7 @@
   "communityReport": {
     "title": "Melhorar o relato: {{name}}",
     "unknown": "A preencher",
-    "template": "# Título do problema\n\n## Ambiente\nRecurso: {{name}} ({{type}})\nVersão instalada: {{version}}\nVersão do QwenPaw / sistema operacional: a preencher\n\n## Passos para reproduzir\n1. A preencher\n\n## Resultado esperado\nA preencher\n\n## Resultado real\nA preencher",
+    "template": "# Título do problema\n\n## Ambiente\nRecurso: {{name}} ({{type}})\nVersão instalada: {{version}}\nVersão do Dr.Claw / sistema operacional: a preencher\n\n## Passos para reproduzir\n1. A preencher\n\n## Resultado esperado\nA preencher\n\n## Resultado real\nA preencher",
     "localHelp": "Escreva você mesmo o relato ou peça ao modelo configurado para organizá-lo. Seu rascunho fica nesta página até você copiá-lo.",
     "report": "Pré-visualização do relato (editável)",
     "redactionHelp": "Credenciais comuns, e-mails e caminhos pessoais são mascarados automaticamente. Verifique no texto qualquer outro item que queira remover.",
@@ -5540,7 +5541,7 @@
     "manuallyCopied": "Copiei o relato manualmente"
   },
   "communityFeedback": {
-    "community": "Comunidade QwenPaw",
+    "community": "Comunidade Dr.Claw",
     "reportIssue": "Feedback e discussão",
     "forResource": "Feedback e discussão para {{name}}",
     "opening": "Abrindo feedback…",
@@ -5555,14 +5556,14 @@
     "loginRequired": "Conecte sua conta da comunidade para continuar.",
     "permission": "A Platform não permitiu esta operação. Reautorize sua conta; contate o suporte da Platform se continuar.",
     "rateLimited": "Muitas solicitações. Tente novamente em breve.",
-    "disabled": "A sincronização de mensagens está desativada nesta instância do QwenPaw. Sua conta continua conectada.",
+    "disabled": "A sincronização de mensagens está desativada nesta instância do Dr.Claw. Sua conta continua conectada.",
     "connectionChanged": "Sua conta da comunidade mudou. Atualize e tente novamente.",
     "invalidAuthorization": "A URL de autorização é inválida. Inicie uma nova conexão.",
     "popupBlocked": "Seu navegador bloqueou a janela de autorização. Permita pop-ups e tente novamente.",
-    "remote": "Autorize no mesmo dispositivo que executa o QwenPaw.",
+    "remote": "Autorize no mesmo dispositivo que executa o Dr.Claw.",
     "openFailed": "Não foi possível abrir o navegador do sistema. Tente novamente ou verifique as configurações de navegador padrão.",
     "service": "O serviço da comunidade está temporariamente indisponível. Tente novamente mais tarde.",
-    "network": "Não foi possível alcançar o serviço da comunidade. Verifique a rede do dispositivo que executa o QwenPaw e tente novamente.",
+    "network": "Não foi possível alcançar o serviço da comunidade. Verifique a rede do dispositivo que executa o Dr.Claw e tente novamente.",
     "unavailable": "A operação não pôde ser concluída. Tente novamente."
   },
   "communityAssist": {
@@ -5671,7 +5672,7 @@
     "writingAgent": "Origem do modelo",
     "currentAgentModel": "Modelo do agente atual",
     "inheritedModel": "Modelo padrão",
-    "modelSource": "Usa a configuração de modelo do agente QwenPaw selecionado. Esta conversa de escrita não invoca suas ferramentas, memória ou histórico de chat.",
+    "modelSource": "Usa a configuração de modelo do agente Dr.Claw selecionado. Esta conversa de escrita não invoca suas ferramentas, memória ou histórico de chat.",
     "configureModel": "Configurar modelos",
     "conversation": "Conversa de escrita",
     "chatEmpty": "Comece com uma ideia ou adicione capturas de tela e logs. Discuta e revise junto, e aplique um rascunho quando estiver pronto.",

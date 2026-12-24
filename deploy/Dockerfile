@@ -58,6 +58,15 @@ ENV DRCLAW_ENABLED_CHANNELS=${DRCLAW_ENABLED_CHANNELS}
 ENV QWENPAW_ENABLED_CHANNELS=${DRCLAW_ENABLED_CHANNELS}
 
 ARG DEBIAN_FRONTEND=noninteractive
+ARG APT_MIRROR=http://mirrors.aliyun.com
+
+# Switch Debian apt mirror for reliable domestic builds and enable automatic retries
+RUN if [ -n "${APT_MIRROR}" ]; then \
+      sed -i "s|http://deb.debian.org|${APT_MIRROR}|g; s|https://deb.debian.org|${APT_MIRROR}|g" \
+        /etc/apt/sources.list.d/debian.sources /etc/apt/sources.list 2>/dev/null || true; \
+    fi \
+  && printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' \
+       > /etc/apt/apt.conf.d/99-drclaw-retries
 
 # Base runtime, desktop/browser XVFB, and bubblewrap for Hub multi-user isolation
 RUN apt-get update && apt-get install -y --fix-missing \
@@ -83,6 +92,12 @@ RUN apt-get update && apt-get install -y --fix-missing \
   && update-ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
   && apt-get clean
+
+# Upgrade apt sources to HTTPS (avoids plain HTTP port-80 resets on large deb packages)
+RUN sed -i "s|http://mirrors.aliyun.com|https://mirrors.aliyun.com|g; s|http://deb.debian.org|https://mirrors.aliyun.com|g" \
+      /etc/apt/sources.list.d/debian.sources /etc/apt/sources.list 2>/dev/null || true \
+  && printf 'Acquire::Retries "10";\nAcquire::http::Timeout "60";\nAcquire::https::Timeout "60";\n' \
+       > /etc/apt/apt.conf.d/99-drclaw-retries
 
 # System Chromium for offline Playwright / Browser tools
 RUN apt-get update && apt-get install -y --fix-missing \
@@ -146,12 +161,14 @@ COPY docs/ ./src/qwenpaw/docs/
 COPY --from=console-builder /app/console/dist/ ./src/qwenpaw/console/
 
 # Validate channel contracts, build wheel, and pre-install ALL [channels,hub] + medical + OpenIM deps
-RUN UV_INDEX_URL="${PIP_INDEX_URL}" uv pip install --python /app/venv/bin/python --no-cache-dir \
+RUN UV_INDEX_URL="${PIP_INDEX_URL}" UV_EXTRA_INDEX_URL="https://pypi.org/simple" UV_INDEX_STRATEGY="unsafe-best-match" \
+      uv pip install --python /app/venv/bin/python --no-cache-dir \
       "pip>=24.0" "certifi>=2026.10.19" "setuptools<82" wheel -r scripts/pack/channel-contract-requirements.txt \
     && python scripts/pack/validate_channel_contracts.py \
     && python -c 'import setuptools.build_meta as b; b.build_wheel("/tmp/drclaw-wheel")' \
     && set -- /tmp/drclaw-wheel/*.whl \
-    && UV_INDEX_URL="${PIP_INDEX_URL}" uv pip install --python /app/venv/bin/python --no-cache-dir "$1[channels,hub]" \
+    && UV_INDEX_URL="${PIP_INDEX_URL}" UV_EXTRA_INDEX_URL="https://pypi.org/simple" UV_INDEX_STRATEGY="unsafe-best-match" \
+      uv pip install --python /app/venv/bin/python --no-cache-dir "$1[channels,hub]" \
     && rm -rf ./build /tmp/drclaw-wheel
 
 # Install global npm packages used by document generation skills

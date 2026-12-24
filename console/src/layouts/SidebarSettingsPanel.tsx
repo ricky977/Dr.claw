@@ -1,13 +1,8 @@
 import { Popover, message } from "antd";
 import {
-  BookOpen,
-  Github,
-  CirclePlay,
   BrainCircuit,
   Check,
   ChevronRight,
-  CircleHelp,
-  FileText,
   Info,
   Languages,
   ListCollapse,
@@ -52,20 +47,10 @@ import {
   type AssistantMessageDisplayPreference,
   type ToolDisplayPreference,
 } from "../utils/chatDisplayPreference";
-import { openExternalLink } from "../utils/openExternalLink";
-import {
-  GITHUB_URL,
-  getFeatureDemosUrl,
-  getDocsUrl,
-  getFaqUrl,
-  getReleaseNotesUrl,
-} from "./constants";
 import styles from "./sidebarSettingsPanel.module.less";
 import LocalAvatarPicker from "./LocalAvatarPicker";
 
 type ContentWidth = "standard" | "wide";
-
-const QWENPAW_WEBSITE_URL = "https://qwenpaw.agentscope.io/";
 
 const LANGUAGES = LANGUAGE_LIST.map(({ key, label }) => ({
   value: key,
@@ -273,10 +258,6 @@ export default function SidebarSettingsPanel({
     });
   };
 
-  const openLink = (url: string) => {
-    finishAction(() => openExternalLink(url));
-  };
-
   const languageChoices = (
     <ChoicePanel
       choices={LANGUAGES}
@@ -445,59 +426,16 @@ export default function SidebarSettingsPanel({
         <span>{t("sidebar.quickMenu.settings", "Settings")}</span>
       </button>
 
-      <div className={styles.divider} />
-
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getDocsUrl(i18n.language))}
-      >
-        <BookOpen size={16} />
-        <span>{t("header.tutorial", "Tutorial")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getReleaseNotesUrl(i18n.language))}
-      >
-        <FileText size={16} />
-        <span>{t("header.changelog", "Changelog")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getFaqUrl(i18n.language))}
-      >
-        <CircleHelp size={16} />
-        <span>{t("header.faq", "FAQ")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(getFeatureDemosUrl(i18n.language))}
-      >
-        <CirclePlay size={16} />
-        <span>{t("header.featureDemos")}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(GITHUB_URL)}
-      >
-        <Github size={16} />
-        <span>{t("header.github")}</span>
-      </button>
-      <div className={styles.divider} />
-
-      <button
-        type="button"
-        className={styles.menuItem}
-        onClick={() => openLink(QWENPAW_WEBSITE_URL)}
-      >
-        <Info size={16} />
-        <span>{t("sidebar.quickMenu.about", "About QwenPaw")}</span>
-        {version && <span className={styles.menuMeta}>v{version}</span>}
-      </button>
+      {version && (
+        <>
+          <div className={styles.divider} />
+          <div className={styles.menuItem} style={{ cursor: "default" }}>
+            <Info size={16} />
+            <span>{t("sidebar.quickMenu.about", "关于 Dr.Claw")}</span>
+            <span className={styles.menuMeta}>v{version}</span>
+          </div>
+        </>
+      )}
 
       {authEnabled && (
         <>

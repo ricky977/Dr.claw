@@ -27,13 +27,13 @@ THEME_GALLERY: tuple[ThemeInfo, ...] = (
     ThemeInfo(
         "original",
         "Original",
-        "🐾",
+        "🩺",
         "original",
-        # Warm, dark take on QwenPaw's console palette (brand orange #ff7f16).
-        "#1d1308",
-        "#2c1d0e",
-        "#5a3614",
-        "#ff7f16",
+        # Deep medical blue take on Dr.Claw's console palette (brand blue #2657c9).
+        "#0b1528",
+        "#122240",
+        "#1b3a6e",
+        "#2657c9",
     ),
     ThemeInfo(
         "funky",

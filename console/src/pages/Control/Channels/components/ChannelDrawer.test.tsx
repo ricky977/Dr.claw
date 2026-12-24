@@ -782,22 +782,31 @@ describe("ChannelDrawer plugin schema rendering", () => {
 
 // ---- Doc link button ---------------------------------------------------------
 
-describe("ChannelDrawer doc link", () => {
-  it("opens the EN doc URL for builtin channels under the EN UI", () => {
+describe("ChannelDrawer doc link & OpenIM form", () => {
+  it("hides upstream public doc URLs for builtin channels in air-gapped mode", () => {
     renderDrawer({ activeKey: "dingtalk" });
-    fireEvent.click(screen.getByText("DingTalk Doc"));
-    expect(mockOpenExternalLink).toHaveBeenCalledWith(
-      expect.stringContaining("?lang=en#DingTalk"),
-    );
+    expect(screen.queryByText("DingTalk Doc")).toBeNull();
   });
 
-  it("opens the ZH doc URL for builtin channels under the ZH UI", () => {
-    langRef.current = "zh-CN";
-    renderDrawer({ activeKey: "dingtalk" });
-    fireEvent.click(screen.getByText("DingTalk Doc"));
-    expect(mockOpenExternalLink).toHaveBeenCalledWith(
-      expect.stringContaining("?lang=zh#"),
+  it("renders dedicated Dr.Claw OpenIM configuration fields with masked App Secret", () => {
+    renderDrawer({
+      activeKey: "openim",
+      activeLabel: "OpenIM",
+      initialValues: {
+        enabled: true,
+        api_url: "http://127.0.0.1:10002",
+        app_id: "cli_00000001720a5abb",
+        app_secret: "secret_token_32",
+      },
+    });
+    expect(screen.getByText("channels.openimGuide")).toBeInTheDocument();
+    expect(screen.getByLabelText("API URL")).toBeInTheDocument();
+    expect(screen.getByLabelText("App ID")).toBeInTheDocument();
+    expect(screen.getByLabelText("App Secret")).toHaveAttribute(
+      "type",
+      "password",
     );
+    expect(screen.getByLabelText("WebSocket URL")).toBeInTheDocument();
   });
 
   it("renders a schema doc_url button for plugin channels", () => {

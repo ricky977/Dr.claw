@@ -14,7 +14,7 @@ import { useOsStyles } from "./useOsStyles";
 import { isAgentAvailableInChat } from "../utils/agentVisibility";
 
 const SPACE_COLORS = [
-  "#FF7F16",
+  "#2657C9",
   "#3b82f6",
   "#8b5cf6",
   "#10b981",
