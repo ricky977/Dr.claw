@@ -357,6 +357,59 @@ class HubAuthService:  # pylint: disable=too-many-public-methods
             user = refreshed
         return user, self.create_token(user)
 
+    def iam_login(
+        self, issuer: str, username: str, iam_id: int, expires: int,
+    ) -> tuple[HubUser, str]:
+        """Bind an IAM user_name once, then guard against name recycling."""
+        if (not self.has_enabled_admin() or expires <= time.time()
+                or iam_id <= 0 or not username or username != username.strip()):
+            raise PermissionError("Invalid IAM identity")
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS hub_iam_identities ("
+                "issuer TEXT NOT NULL, iam_id INTEGER NOT NULL, "
+                "username TEXT NOT NULL UNIQUE COLLATE NOCASE, "
+                "user_id TEXT NOT NULL UNIQUE REFERENCES hub_users(user_id), "
+                "PRIMARY KEY(issuer, iam_id))",
+            )
+            row = db.execute(
+                "SELECT * FROM hub_users WHERE username=? COLLATE NOCASE",
+                (username,),
+            ).fetchone()
+            link = db.execute(
+                "SELECT * FROM hub_iam_identities WHERE username=? "
+                "OR (issuer=? AND iam_id=?)",
+                (username, issuer, iam_id),
+            ).fetchone()
+            if link and (
+                not row or link["issuer"] != issuer or link["iam_id"] != iam_id
+                or link["username"] != username or link["user_id"] != row["user_id"]
+            ):
+                raise PermissionError("IAM identity conflict")
+            if row is None:
+                prepared = self.prepare_user(username, secrets.token_urlsafe(48))
+                user = self._insert_user(db, prepared, "user")
+            else:
+                if (row["disabled"] or row["deleted_at"] is not None
+                        or row["role"] != "user" or row["username"] != username):
+                    raise PermissionError("Account not eligible for IAM login")
+                user = self._user_from_row(row)
+            if not link:
+                db.execute(
+                    "INSERT INTO hub_iam_identities VALUES (?, ?, ?, ?)",
+                    (issuer, iam_id, username, user.user_id),
+                )
+            db.execute(
+                "UPDATE hub_users SET last_login_at=? WHERE user_id=?",
+                (utc_now(), user.user_id),
+            )
+        now = int(time.time())
+        return user, self.sign_token_payload({
+            "sub": user.user_id, "ver": user.token_version, "iat": now,
+            "exp": min(expires, now + _TOKEN_TTL_SECONDS),
+        })
+
     def create_token(self, user: HubUser) -> str:
         """Issue a signed token tied to the user's current token version."""
         now = int(time.time())

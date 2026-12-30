@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator
@@ -60,6 +61,7 @@ from .api_models import (
 from ..user_assets.avatars import AvatarStore
 from ..user_assets.avatar_routes import avatar_router
 from .auth import HubAuthService, HubDatabaseBusyError, HubUser
+from .iam_sso import IamBridge, RELAY_PATH, RUNTIME_SECRET
 from .bootstrap import get_hub_root
 from .config import HubConfig, HubConfigStore
 from .credentials import TenantCredentialVault
@@ -191,6 +193,7 @@ def create_hub_app(  # pylint: disable=too-many-statements
     invitations = InvitationService(governance, hub_auth)
     model_listener = ModelListener(governance, model_catalog, model_gateway)
     model_networks: dict[str, RuntimeModelNetwork] = {}
+    iam = IamBridge(hub_auth) if os.getenv("DRCLAW_IAM_ORIGIN") else None
     original_credentials = runtime_service.credential_provider
 
     def managed_credentials(record):
@@ -198,6 +201,13 @@ def create_hub_app(  # pylint: disable=too-many-statements
         network = model_networks[record.provisioner]
         values["QWENPAW_HUB_MODEL_URL"] = network.url(model_listener.port)
         values["QWENPAW_HUB_MODEL_TOKEN"] = model_catalog.issue_token(record)
+        values.pop(RUNTIME_SECRET, None)
+        if iam and record.owner_user_id in iam.sessions:
+            values[RUNTIME_SECRET] = credential_vault.get_or_create_runtime_secret(
+                tenant_id=record.tenant_id,
+                runtime_id=record.runtime_id,
+                name=RUNTIME_SECRET,
+            )
         return values
 
     def user_profile(record):
@@ -646,6 +656,33 @@ def create_hub_app(  # pylint: disable=too-many-statements
     async def version() -> dict[str, str]:
         """Return a public-safe control-plane readiness payload."""
         return {"version": __version__}
+
+    if iam:
+        @app.post("/sso/iam", include_in_schema=False)
+        async def iam_login(request: Request):
+            client_ip = require_auth_access(request, "login")
+            try:
+                user, page = await iam.login(request)
+            except (KeyError, TypeError, ValueError, PermissionError, httpx.HTTPError):
+                access_security.record_attempt("login", client_ip)
+                await record_auth_event(
+                    "auth.iam", "", client_ip, outcome="failure",
+                    reason="IAM authorization failed",
+                )
+                return Response(
+                    "Dr.Claw 登录失败，请检查应用授权和同名账号，或从门户重试。",
+                    status_code=401, media_type="text/plain",
+                    headers={"Cache-Control": "no-store"},
+                )
+            access_security.clear("login", client_ip)
+            await record_auth_event(
+                "auth.iam", user.username, client_ip, outcome="success", user=user,
+            )
+            return page
+
+        @model_listener.app.api_route(RELAY_PATH, methods=["GET", "POST", "DELETE"])
+        async def hdsp_mcp(request: Request):
+            return await iam.relay(request, runtime_service, credential_vault)
 
     @app.get("/api/auth/status")
     async def auth_status() -> dict[str, object]:

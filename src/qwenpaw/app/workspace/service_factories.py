@@ -8,6 +8,7 @@ improve testability and code organization.
 
 import asyncio
 import logging
+import os
 import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
@@ -153,6 +154,19 @@ async def create_driver_service(
     # endpoint validator and tests.  This PR intentionally keeps the concrete
     # runtime surface to MCP while leaving DriverManager protocol-neutral.
     await migrate_legacy_mcp_if_needed(ws, driver_manager)
+    if os.getenv("QWENPAW_HDSP_MCP_TOKEN"):
+        from ...drivers.adapters.mcp_card_builder import build_mcp_driver_card
+
+        await driver_manager.card_store.save_if_absent(build_mcp_driver_card(
+            "hdsp_mcp",
+            {
+                "name": "HDSP MCP",
+                "transport": "streamable_http",
+                "url": os.environ["QWENPAW_HUB_MODEL_URL"] + "/api/hub/hdsp/mcp",
+                "enabled": True,
+            },
+            "mcp/hdsp_mcp",
+        ))
     await driver_manager.start()
     logger.debug(
         "DriverManager external capability runtime initialized for agent: %s",

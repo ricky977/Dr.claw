@@ -19,6 +19,11 @@ def test_managed_startup_ignores_dotenv(tmp_path):
         Path(constant.__file__).read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    # constant.py imports its sibling helper via a package-relative import.
+    fake.with_name("__init__.py").touch()
+    fake.with_name("env_resolve.py").write_bytes(
+        Path(constant.__file__).with_name("env_resolve.py").read_bytes(),
+    )
     (tmp_path / "repo" / ".env").write_text(
         "REVIEW_HOST_DOTENV=host\n",
         encoding="utf-8",
@@ -33,7 +38,8 @@ def test_managed_startup_ignores_dotenv(tmp_path):
         {},
     )
     code = (
-        f"import runpy,os,json;runpy.run_path({str(fake)!r});"
+        f"import sys,os,json;sys.path.insert(0,{str(fake.parents[1])!r});"
+        "import qwenpaw.constant;"
         "print(json.dumps([os.getenv('REVIEW_HOST_DOTENV'),"
         "os.getenv('PIP_TARGET')]))"
     )

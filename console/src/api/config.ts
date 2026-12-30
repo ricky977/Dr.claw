@@ -53,6 +53,7 @@ export function getApiUrl(path: string): string {
  */
 export function getApiToken(): string {
   const stored =
+    sessionStorage.getItem("drclaw_iam_token") ??
     localStorage.getItem(AUTH_TOKEN_KEY) ??
     localStorage.getItem(LEGACY_AUTH_TOKEN_KEY);
   if (stored) return stored;
@@ -64,6 +65,7 @@ export function getApiToken(): string {
  */
 export function setAuthToken(token: string): void {
   if (getApiToken() !== token) clearBrowserSessions();
+  sessionStorage.removeItem("drclaw_iam_token");
   localStorage.setItem(AUTH_TOKEN_KEY, token);
   localStorage.setItem(LEGACY_AUTH_TOKEN_KEY, token);
   window.dispatchEvent(new Event("qwenpaw:auth-changed"));
@@ -73,6 +75,7 @@ export function setAuthToken(token: string): void {
  * Remove the auth token from localStorage (logout / 401).
  */
 export function clearAuthToken(): void {
+  sessionStorage.removeItem("drclaw_iam_token");
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
   clearBrowserSessions();

@@ -49,6 +49,16 @@ describe("getApiToken", () => {
     setToken("");
   });
 
+  it("uses the portal session only in its own tab", () => {
+    localStorage.setItem("drclaw_auth_token", "independent");
+    sessionStorage.setItem("drclaw_iam_token", "portal");
+    expect(getApiToken()).toBe("portal");
+    expect(localStorage.getItem("drclaw_auth_token")).toBe("independent");
+    clearAuthToken();
+    expect(sessionStorage.getItem("drclaw_iam_token")).toBeNull();
+    expect(getApiToken()).toBe("");
+  });
+
   it("returns token from localStorage when present", () => {
     localStorage.setItem("qwenpaw_auth_token", "stored-token");
     expect(getApiToken()).toBe("stored-token");

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import re
 import time
 from typing import Any
@@ -91,6 +92,15 @@ class MCPDriverHandler(DriverHandler):
                 credentials,
             )
             headers.update(implicit_auth_headers(credentials, headers))
+            # Never persist the runtime capability in an editable driver card.
+            if (self._card.name == "hdsp_mcp"
+                    and os.getenv("QWENPAW_HDSP_MCP_TOKEN")
+                    and endpoint.get("url") == os.environ["QWENPAW_HUB_MODEL_URL"]
+                    + "/api/hub/hdsp/mcp"):
+                headers = {
+                    "Authorization": "Bearer " + os.environ["QWENPAW_HDSP_MCP_TOKEN"],
+                    "X-HDSP-Runtime": os.environ["QWENPAW_RUNTIME_ID"],
+                }
             # streamable_http → HttpAutoClient; sse → HttpStatefulClient.
             client_cls = (
                 HttpAutoClient
