@@ -360,7 +360,7 @@ class HubAuthService:  # pylint: disable=too-many-public-methods
     def iam_login(
         self, issuer: str, username: str, iam_id: int, expires: int,
     ) -> tuple[HubUser, str]:
-        """Bind an IAM user_name once, then guard against name recycling."""
+        """Bind an exact IAM username once and preserve the local Hub role."""
         if (not self.has_enabled_admin() or expires <= time.time()
                 or iam_id <= 0 or not username or username != username.strip()):
             raise PermissionError("Invalid IAM identity")
@@ -391,8 +391,11 @@ class HubAuthService:  # pylint: disable=too-many-public-methods
                 prepared = self.prepare_user(username, secrets.token_urlsafe(48))
                 user = self._insert_user(db, prepared, "user")
             else:
-                if (row["disabled"] or row["deleted_at"] is not None
-                        or row["role"] != "user" or row["username"] != username):
+                if (
+                    row["disabled"]
+                    or row["deleted_at"] is not None
+                    or row["username"] != username
+                ):
                     raise PermissionError("Account not eligible for IAM login")
                 user = self._user_from_row(row)
             if not link:
